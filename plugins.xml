@@ -29,8 +29,8 @@ token for private repos is stored encrypted by QGIS.</about>
     <experimental>False</experimental>
     <deprecated>False</deprecated>
   </pyqgis_plugin>
-  <pyqgis_plugin name="QCT Plugin Manager" version="1.0.1">
-    <version>1.0.1</version>
+  <pyqgis_plugin name="QCT Plugin Manager" version="1.0.2">
+    <version>1.0.2</version>
     <description>Install and update QCivilTools plugins from GitHub in one window. Part of the QCivilTools suite.</description>
     <about>Registers under QCivilTools &gt; Plugin Manager. Lists every
 QCivilTools plugin with its installed and latest GitHub version,
@@ -51,12 +51,15 @@ token for private repos is stored encrypted by QGIS.</about>
     <author_email>datmast@gmail.com</author_email>
     <category>Plugins</category>
     <tags>plugin manager,update,install,github,civil,qciviltools</tags>
-    <changelog>1.0.1 - Fixed &quot;GitHub hourly limit reached&quot;: QCT plugins are now
+    <changelog>1.0.2 - Fixed plugins failing to start after install or update on
+Windows (folder permissions and leftover Python modules). The log now
+shows the actual error.
+1.0.1 - Fixed &quot;GitHub hourly limit reached&quot;: QCT plugins are now
 checked through plugins.xml and metadata.txt instead of the GitHub
 API. Ticking &quot;Include test builds&quot; no longer checks GitHub again.
 1.0.0 - Initial release. Install, update and reinstall QCT plugins from GitHub.</changelog>
-    <file_name>qct_pluginmanager.1.0.1.zip</file_name>
-    <download_url>https://raw.githubusercontent.com/QCivilTools/QCivilTools-PluginManager/HEAD/QCT-Plugin-Manager-1_0_1.zip</download_url>
+    <file_name>qct_pluginmanager.1.0.2.zip</file_name>
+    <download_url>https://raw.githubusercontent.com/QCivilTools/QCivilTools-PluginManager/HEAD/QCT-Plugin-Manager-1_0_2.zip</download_url>
     <icon>https://raw.githubusercontent.com/QCivilTools/QCivilTools-PluginManager/HEAD/qct_pluginmanager/icon.png</icon>
     <experimental>True</experimental>
     <deprecated>False</deprecated>

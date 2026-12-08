@@ -3,7 +3,7 @@ name=QCT Plugin Manager
 qgisMinimumVersion=3.16
 qgisMaximumVersion=4.99.0
 description=Install and update QCivilTools plugins from GitHub in one window. Part of the QCivilTools suite.
-version=1.0.1
+version=1.0.2
 author=Dat Vu
 email=datmast@gmail.com
 homepage=https://github.com/QCivilTools/QCivilTools-PluginManager
@@ -21,7 +21,10 @@ about=Registers under QCivilTools > Plugin Manager. Lists every
     a version that fails to start is rolled back. An optional GitHub
     token for private repos is stored encrypted by QGIS.
 
-changelog=1.0.1 - Fixed "GitHub hourly limit reached": QCT plugins are now
+changelog=1.0.2 - Fixed plugins failing to start after install or update on
+    Windows (folder permissions and leftover Python modules). The log now
+    shows the actual error.
+    1.0.1 - Fixed "GitHub hourly limit reached": QCT plugins are now
     checked through plugins.xml and metadata.txt instead of the GitHub
     API. Ticking "Include test builds" no longer checks GitHub again.
     1.0.0 - Initial release. Install, update and reinstall QCT plugins from GitHub.

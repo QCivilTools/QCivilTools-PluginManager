@@ -6,11 +6,14 @@ plugin on GitHub, compare it with the installed metadata.txt, and
 install it safely (validate, stage, swap, reload, roll back).
 """
 import configparser
+import importlib
 import json
 import os
 import re
 import shutil
-import tempfile
+import sys
+import traceback
+import uuid
 import zipfile
 from urllib.parse import quote, urljoin, urlparse
 
@@ -481,9 +484,39 @@ def _unpack(zip_path, target, folder):
     return folder
 
 
+def _forget_modules(folder):
+    """Drop every cached module of a plugin, so Python reads the new files.
+
+    QGIS only drops modules it tracked. An empty namespace module, left by
+    a failed import, would otherwise block the plugin until a restart.
+    """
+    for name in [m for m in sys.modules if m == folder or m.startswith(folder + ".")]:
+        del sys.modules[name]
+    importlib.invalidate_caches()
+
+
 def _start(folder):
+    """Load and start a plugin. Returns "" or the reason it failed."""
+    reasons = []
+    show = qgis.utils.showException
+
+    def record(kind, value, tb, *args, **kwargs):
+        frames = traceback.extract_tb(tb)
+        where = (f" ({os.path.basename(frames[-1].filename)} line {frames[-1].lineno})"
+                 if frames else "")
+        reasons.append(f"{kind.__name__}: {value}{where}")
+        show(kind, value, tb, *args, **kwargs)
+
+    _forget_modules(folder)
     qgis.utils.updateAvailablePlugins()
-    return bool(qgis.utils.loadPlugin(folder) and qgis.utils.startPlugin(folder))
+    qgis.utils.showException = record
+    try:
+        if qgis.utils.loadPlugin(folder) and qgis.utils.startPlugin(folder):
+            return ""
+    finally:
+        qgis.utils.showException = show
+    _forget_modules(folder)
+    return reasons[-1] if reasons else "QGIS gave no reason"
 
 
 def _swap(staged, target, backup):
@@ -512,7 +545,10 @@ def install(row, token=None):
     data = fetch(build["url"], token, api_accept)
     os.makedirs(plugins_dir(), exist_ok=True)
     # Staging is on the same drive as the plugins, so the swap is a rename.
-    staging = tempfile.mkdtemp(prefix="qct_staging_", dir=os.path.dirname(plugins_dir()))
+    # Not tempfile.mkdtemp: on Windows (Python 3.12.4+) it restricts access to
+    # the folder, and the plugin would keep those permissions after the move.
+    staging = os.path.join(os.path.dirname(plugins_dir()), f"qct_staging_{uuid.uuid4().hex}")
+    os.makedirs(staging)
     try:
         zip_path = os.path.join(staging, "download.zip")
         with open(zip_path, "wb") as f:
@@ -560,11 +596,12 @@ def _install_staged(staged, folder, entry, build):
     if had_old and not was_active:
         qgis.utils.updateAvailablePlugins()
         return done + " (plugin is switched off in QGIS)."
-    if _start(folder):
+    problem = _start(folder)
+    if not problem:
         QgsSettings().setValue("PythonPlugins/" + folder, True)
         return done + "."
     if not had_old:
-        raise ManagerError(done + ", but it failed to start. See the QGIS message.")
+        raise ManagerError(f"{done}, but it failed to start. {problem}")
     qgis.utils.unloadPlugin(folder)
     try:
         shutil.rmtree(target)
@@ -572,6 +609,7 @@ def _install_staged(staged, folder, entry, build):
     except OSError as e:
         raise ManagerError(f"New version failed to start and the old one could not "
                            f"be put back: {e}. Old copy: {backup}") from e
-    restored = _start(folder)
-    raise ManagerError("New version failed to start. Old version put back"
-                       + ("." if restored else ", but it needs a QGIS restart."))
+    still_off = _start(folder)
+    raise ManagerError(
+        f"New version failed to start. {problem}. Old version put back"
+        + (f", but it needs a QGIS restart. {still_off}" if still_off else "."))
