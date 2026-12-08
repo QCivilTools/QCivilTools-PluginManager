@@ -1,0 +1,2 @@
+# QCivilTools-PluginManager
+QCivilTools-PluginManager
