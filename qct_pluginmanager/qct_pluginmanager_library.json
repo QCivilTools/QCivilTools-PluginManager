@@ -1,0 +1,13 @@
+{
+  "plugins": [
+    {"owner": "QCivilTools", "repo": "QCivilTools-PluginManager", "folder": "qct_pluginmanager", "name": "QCT Plugin Manager"},
+    {"owner": "QCivilTools", "repo": "QCT-GIS2DXF-Exporter", "folder": "QCT_GIS2DXF", "name": "QCT GIS2DXF Exporter"},
+    {"owner": "QCivilTools", "repo": "QCivilTools-HEC-RAS-manager", "folder": "qct_hecras", "name": "QCT HEC-RAS Manager"},
+    {"owner": "QCivilTools", "repo": "QCT-NZ-Elevation-Imagery-Importer", "folder": "qct_nz_elevation_imagery_importer", "name": "QCT NZ Elevation & Imagery Importer",
+     "update_note": "Updating resets its dataset list and saved tile indexes to the ones in the ZIP. Your current copy is kept in the backup folder."},
+    {"owner": "QCivilTools", "repo": "QCivilTools-RasterTools", "folder": "qct_rastertools", "name": "QCT Raster Tools"},
+    {"owner": "QCivilTools", "repo": "QCT-Road-Design-Suite", "folder": "QCivilTools-RoadCorridor-3_0_0", "name": "QCT Road Corridor"},
+    {"owner": "QCivilTools", "repo": "QCivilTools-VectorTools", "folder": "qct_vectortools", "name": "QCT Vector Tools"},
+    {"owner": "QCivilTools", "repo": "QCivilTools-Watershed-delineation", "folder": "qct_watershed", "name": "QCT Watershed Delineation"}
+  ]
+}

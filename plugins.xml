@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugins>
+  <pyqgis_plugin name="QCT Plugin Manager" version="1.0.0">
+    <version>1.0.0</version>
+    <description>Install and update QCivilTools plugins from GitHub in one window. Part of the QCivilTools suite.</description>
+    <about>Registers under QCivilTools &gt; Plugin Manager. Lists every
+QCivilTools plugin with its installed and latest GitHub version,
+and an Install, Update or Reinstall button. The latest version is
+the highest one found in GitHub Releases, ZIP files stored in the
+repo, or the source code. Update all, release notes, optional test
+builds, and extra repos added by the user. Downloads are HTTPS from
+GitHub only and are checked before anything changes. Plugins reload
+without a QGIS restart, the previous copy is kept as a backup, and
+a version that fails to start is rolled back. An optional GitHub
+token for private repos is stored encrypted by QGIS.</about>
+    <qgis_minimum_version>3.16</qgis_minimum_version>
+    <qgis_maximum_version>4.99.0</qgis_maximum_version>
+    <homepage>https://github.com/QCivilTools/QCivilTools-PluginManager</homepage>
+    <tracker>https://github.com/QCivilTools/QCivilTools-PluginManager/issues</tracker>
+    <repository>https://github.com/QCivilTools/QCivilTools-PluginManager</repository>
+    <author_name>Dat Vu</author_name>
+    <author_email>datmast@gmail.com</author_email>
+    <category>Plugins</category>
+    <tags>plugin manager,update,install,github,civil,qciviltools</tags>
+    <changelog>1.0.0 - Initial release. Install, update and reinstall QCT plugins from GitHub.</changelog>
+    <file_name>qct_pluginmanager.1.0.0.zip</file_name>
+    <download_url>https://raw.githubusercontent.com/QCivilTools/QCivilTools-PluginManager/HEAD/QCT-Plugin-Manager-1_0_0.zip</download_url>
+    <icon>https://raw.githubusercontent.com/QCivilTools/QCivilTools-PluginManager/HEAD/qct_pluginmanager/icon.png</icon>
+    <experimental>False</experimental>
+    <deprecated>False</deprecated>
+  </pyqgis_plugin>
+  <pyqgis_plugin name="QCT HEC-RAS Manager" version="1.1.0">
+    <version>1.1.0</version>
+    <description>HEC-RAS 2D workflow manager for QGIS: project browser, plan editor, batch runner, result viewer, animation, and flow hydrograph extraction — no HEC-RAS GUI required for results.</description>
+    <about>QCT HEC-RAS Manager is a self-contained QGIS plugin for the full HEC-RAS 2D unsteady-flow workflow.
+Tab 1 Project Browser: load .prj projects, auto-detect HDFs, sync QGIS CRS to model.
+Tab 2 Plan Editor: edit raw .pXX files; configure HDF5 output variables via checklist mirroring HEC-RAS Output Control Options dialog.
+Tab 3 Run Manager: sequential or parallel runs via RAS Commander or direct Ras.exe; per-plan core control.
+Tab 4 Result Viewer: load Depth/WSE/Velocity/Bed Level as point or cell-mesh layers; load terrain from .rasmap; launch RAS Mapper.
+Tab 5 Animate: step through all timesteps live on the QGIS canvas with colour-ramped cell-mesh layer.
+Tab 6 Postprocess: time series (section or point: flow, velocity, depth, WSE with mean/max) and longitudinal profile (terrain, max WSE, max depth, max flow); official Q=V x A flow method matching RAS Mapper; save PNG/CSV.
+Tab 7 Log: colour-coded activity log.
+Requires h5py: install via OSGeo4W Setup (Advanced Install, search h5py) for each QGIS version (3.x and 4.x); do not use pip (DLL conflict). Optional: pip install ras-commander for parallel runs.</about>
+    <qgis_minimum_version>3.38</qgis_minimum_version>
+    <qgis_maximum_version>4.99</qgis_maximum_version>
+    <homepage>https://github.com/QCivilTools/QCivilTools-HEC-RAS-manager</homepage>
+    <tracker>https://github.com/QCivilTools/QCivilTools-HEC-RAS-manager/issues</tracker>
+    <repository>https://github.com/QCivilTools/QCivilTools-HEC-RAS-manager</repository>
+    <author_name>Dat Vu</author_name>
+    <author_email>datmast@gmail.com</author_email>
+    <category>Plugins</category>
+    <tags>HEC-RAS,hydraulic,flood,2D,unsteady,results,civil engineering,hydrograph,animation</tags>
+    <changelog>1.1.0 - Progress bar: a busy/progress indicator (with wait cursor, tabs locked) is shown while anything slow runs - project load, scans, result/terrain loading, plot data extraction (with percentage on large meshes), CSV export.
+1.0.11 - Postprocess: Combined (single multi-axis chart) option, cursor read-out with map marker on profiles, WSE &amp; terrain axis label, drawn sections / picked points auto-added to Name / location and Profile section lists.
+1.0.10 - Postprocess: Time series (section or point; flow, velocity, depth, WSE with mean/max) and Profile (variable selection, terrain added to every plot, max envelope or time step); terrain = bed level (Cells Minimum Elevation); labels and CSV follow plan units (ft / m); CSV export.
+1.0.9 - Postprocess: plot velocity, WSE vs terrain, depth or a section profile (chainage) for a cross-section; CSV export for all.
+1.0.8 - Postprocess: cross-section can be a polyline (multi-vertex), drawn or from a line layer.
+1.0.7 - Fix HDF CRS detection without RAS Commander (module-level h5py/numpy were undefined).
+1.0.6 - Fix result colour classification and legend on QGIS 4 (Qt.PenStyle.NoPen, Qgis.MarkerShape).
+1.0.5 - Installation guide: h5py via OSGeo4W Setup for QGIS 3.x and 4.x.
+1.0.4 - Show the real h5py import error and Python path in the Info label.
+1.0.3 - h5py lookup also checks vendor folders; clearer message when h5py is missing for the running QGIS version.
+1.0.2 - Fix remaining Qt6 enums (QTextCursor.MoveOperation, MouseButton); QAction imported from QtGui.
+1.0.1 - QGIS 4.x / Qt6 support: scoped Qt enums, Qgis.GeometryType, QMetaType fields, QtAgg matplotlib backend. Fixes crash on QGIS 4.2.
+1.0.0 - Initial release.</changelog>
+    <file_name>qct_hecras.1.1.0.zip</file_name>
+    <download_url>https://raw.githubusercontent.com/QCivilTools/QCivilTools-HEC-RAS-manager/HEAD/qct_hecras_manager_v1.1.0.zip</download_url>
+    <icon>https://raw.githubusercontent.com/QCivilTools/QCivilTools-HEC-RAS-manager/HEAD/qct_hecras/icon.png</icon>
+    <experimental>False</experimental>
+    <deprecated>False</deprecated>
+  </pyqgis_plugin>
+  <pyqgis_plugin name="QCT NZ Elevation &amp; Imagery Importer" version="1.1.0">
+    <version>1.1.0</version>
+    <description>Streams LINZ nz-elevation LiDAR DEM/DSM tiles (via GDAL /vsicurl/) straight into the current project from a manageable dataset database. Part of the QCivilTools suite. No download required.</description>
+    <about>Registers under QCivilTools &gt; NZ Elevation &amp; Imagery Importer. Bundles THREE LINZ catalogs, switchable from a dropdown: NZ Elevation, NZ Coastal (84 coastal datasets including the nationwide Coastal 1m DEM/DSM and hillshades), and NZ Imagery (the aerial/satellite photo archive; its full dataset list is fetched on first use and saved). The elevation catalog: 218 datasets covering every region, survey year, DEM/DSM variant, hillshade, and the 8m contour-interpolated DEM. Catalog datasets ship with a lightweight entry; their tile list is fetched automatically from their STAC collection.json on first use and saved permanently. Opens a non-modal window -- the QGIS map stays fully usable while it&#x27;s open -- listing every dataset in the plugin&#x27;s database (title, path, CRS, tile count, whether a local tile index is bundled), with a Help/About panel alongside. The Northland LiDAR 1m DEM (2024) and nationwide New Zealand LiDAR 1m DEM additionally ship with prebuilt local tile indexes. A filter box makes the 218-dataset table quick to search. The nationwide New Zealand LiDAR 1m DEM heads the list. The plugin works with one dataset at a time: loading an index automatically unloads any other dataset&#x27;s index layer. Defaults the project CRS to EPSG:2193 (NZTM2000), and every layer the plugin adds is kept in NZTM2000 so it displays in the right location. Features: Load Index (show and zoom to tile footprints; footprints fetched remotely for datasets without a bundled index are autosaved to a local GeoPackage so next time they load instantly), Click on Map to Load (click tile boundaries one at a time, with a continue/finish prompt after each tile), Load Tiles by Name (comma-separated tile IDs, or ALL for every tile), Export Raster (crop by a drawn polygon, a drawn crop box, any project layer&#x27;s extent, or an existing polygon layer -- only the tiles and pixel blocks covering the crop area are read, then mosaicked and saved as GeoTIFF), Add Dataset from any LINZ STAC collection.json URL, and Remove Dataset (available only for datasets you added yourself -- the 218 default datasets cannot be removed; removal deletes the dataset from the database along with its local tile index, and it can be re-added any time from its collection URL). A progress bar with percent-complete backs every long-running action, and closing the window offers to unload every layer it added during the session. Rasters stream directly from LINZ open data over HTTPS via GDAL /vsicurl/ -- no download required.</about>
+    <qgis_minimum_version>3.16</qgis_minimum_version>
+    <qgis_maximum_version>4.99.0</qgis_maximum_version>
+    <homepage>https://github.com/QCivilTools/QCT-NZ-Elevation-Imagery-Importer</homepage>
+    <tracker>https://github.com/QCivilTools/QCT-NZ-Elevation-Imagery-Importer/issues</tracker>
+    <repository>https://github.com/QCivilTools/QCT-NZ-Elevation-Imagery-Importer</repository>
+    <author_name>Dat Vu</author_name>
+    <author_email>datmast@gmail.com</author_email>
+    <category>Raster</category>
+    <tags>lidar,dem,dsm,linz,elevation,new zealand,raster,vsicurl,stac,civil,survey,importer</tags>
+    <changelog>1.1.0 - QGIS 4.x (Qt6) support: declared qgisMaximumVersion=4.99.0, so one build runs on QGIS 3.16 to 4.x. The dataset window is now resizable (drag to resize, minimize/maximize), opens sized to fit your screen, and its left column scrolls, so no button is cut off on a small screen; the dataset table and status log grow with the window. The progress bar now also animates during Add Dataset from STAC and Click on Map to Load. License changed to GPL-3.0-or-later.
+1.0.0 - Initial release. Four dataset catalogs in one non-modal window (QGIS map stays usable): NZ Elevation (218 datasets), NZ Coastal (84 datasets), NZ Imagery (full aerial/satellite archive, dataset list fetched on first use), and User (your own additions -- paste any LINZ collection.json URL from any bucket; each stores its own base URL and CRS). Features: Load Index with local autosave of fetched footprints and one-dataset-at-a-time working mode; Click on Map to Load with continue/finish prompt; Load Tiles by Name (or ALL); Export Raster cropped by drawn polygon, drawn crop box, layer extent, or existing polygon layer, reading only the covering tiles/pixels; Remove Dataset for User datasets; filter box; progress bar with percent; NZTM2000 (EPSG:2193) enforced throughout (per-collection CRS such as EPSG:3793 respected); unload-layers prompt on close. Qt6-compatible; clean Bandit/detect-secrets/Flake8 scans.</changelog>
+    <file_name>qct_nz_elevation_imagery_importer.1.1.0.zip</file_name>
+    <download_url>https://raw.githubusercontent.com/QCivilTools/QCT-NZ-Elevation-Imagery-Importer/HEAD/QCT-NZ-Elevation-Imagery-Importer-1_1_0.zip</download_url>
+    <icon>https://raw.githubusercontent.com/QCivilTools/QCT-NZ-Elevation-Imagery-Importer/HEAD/qct_nz_elevation_imagery_importer/icon.png</icon>
+    <experimental>False</experimental>
+    <deprecated>False</deprecated>
+  </pyqgis_plugin>
+  <pyqgis_plugin name="QCT Raster Tools" version="1.1.0">
+    <version>1.1.0</version>
+    <description>Merge several rasters in a chosen order, or clip / resample / reproject a single raster, with crop and hide zones drawn on the map. Part of the QCivilTools suite.</description>
+    <about>Registers under QCivilTools &gt; Raster Tools: one window whose job follows the number of input rasters. With two or more rasters it merges them into one GeoTIFF in the order you set: row 1 is the top of the stack and each row below goes underneath, so higher rows win where rasters overlap; the bottom (last) row sets the output CRS and grid. With one raster it clips, resamples and/or reprojects that raster. Features: add rasters from the layers selected in the Layers panel (or all loaded rasters) or from files, with each entry&#x27;s CRS shown; reorder with move up/move down; output resolution in metres (finest input, coarsest input, or custom to resample); resample method (nearest, bilinear, cubic); optional NoData value or each input&#x27;s own; output CRS from the bottom raster or the current map canvas CRS; an &quot;assume all inputs share the same CRS&quot; option for inputs with a mislabelled or local/engineering CRS; an exact-copy option for merging, clipping or hiding with no resampling, which copies pixels unchanged onto the bottom raster&#x27;s grid (crop and hide zones snapped to whole pixels), and stops with a clear message if the inputs differ in CRS, pixel size, grid alignment, band count or data type; any number of crop zones (keep only the area inside them) and hide zones (cut these areas out), each drawn live on the map as a box (drag, or click-move-click) or polygon (with undo), or taken from a loaded layer (a polygon layer&#x27;s features, or any layer&#x27;s extent), and kept visible on the map as red overlays while the window is open; crop zones are unioned and hide zones subtracted into one cutline, and the output extent is snapped to whole cells of the output resolution you set (on the bottom raster&#x27;s own grid when its CRS and resolution are kept, otherwise on round multiples of the resolution); masked areas become NoData, an alpha band for 8-bit imagery, or -9999; a pre-flight check that warns (without blocking) about mismatched CRSs, no overlap, non-metric units, outputs over 1 GB, or a single-raster run that would change nothing; temporary-file output when no file is given; compressed tiled GeoTIFF output loaded onto the map on completion.</about>
+    <qgis_minimum_version>3.16</qgis_minimum_version>
+    <qgis_maximum_version>4.99.0</qgis_maximum_version>
+    <homepage>https://github.com/QCivilTools/QCivilTools-RasterTools</homepage>
+    <tracker>https://github.com/QCivilTools/QCivilTools-RasterTools/issues</tracker>
+    <repository>https://github.com/QCivilTools/QCivilTools-RasterTools</repository>
+    <author_name>Dat Vu</author_name>
+    <author_email>datmast@gmail.com</author_email>
+    <category>Raster</category>
+    <tags>raster,merge,mosaic,stack,combine,clip,crop,mask,hide zone,resample,reproject,overlap,gdal,warp,geotiff</tags>
+    <changelog>1.1.0 - First approved release. One window for raster merging and clipping on QGIS 3.16 to 4.x: 2+ rasters are merged in list order (row 1 = top, last row = bottom; the bottom row sets the output CRS and grid), 1 raster is clipped, resampled or reprojected; any number of crop and hide zones drawn live on the map (box or polygon) or taken from a layer, shown as red overlays; output snapped to whole cells of the set resolution; Exact copy option (no resampling) for same-resolution rasters, with or without zones; pre-flight warnings for CRS mismatch, no overlap, non-metric units and outputs over 1 GB; compressed tiled GeoTIFF output, or a temporary file when no output is given.
+1.0.3 - Exact copy (no resampling) now works with crop and hide zones too: merge several same-resolution TIFFs and/or clip or hide areas, with pixels copied unchanged and zone edges snapped to whole pixels of the bottom raster&#x27;s grid.
+1.0.2 - Stack order reversed: row 1 is now the top and the last row the bottom; the bottom row still sets the output CRS and grid. New Exact copy option (no resampling) when there are no crop or hide zones, with checks for matching CRS, pixel size, grid alignment, band count and data type.
+1.0.1 - QGIS 4.x (Qt6) support: one build now runs on QGIS 3.16 to 4.x (qgisMaximumVersion=4.99.0); scoped geometry-type enum chosen for the running QGIS version; map tools read the click position with QgsMapMouseEvent.mapPoint(); licence changed to GPL-3.0-or-later; plugin folder renamed to qct_rastertools.
+1.0.0 - QCT Raster Tools: single window that merges 2+ rasters in a chosen order or clips / resamples / reprojects 1 raster; multiple crop and hide zones drawn live on the map (box or polygon) or taken from a layer, shown as red overlays; clipping snapped to whole cells of the set output resolution; CRS/overlap/size pre-flight checks; temporary-file default output.</changelog>
+    <file_name>qct_rastertools.1.1.0.zip</file_name>
+    <download_url>https://raw.githubusercontent.com/QCivilTools/QCivilTools-RasterTools/HEAD/QCT-RasterTools-1_1_0.zip</download_url>
+    <icon>https://raw.githubusercontent.com/QCivilTools/QCivilTools-RasterTools/HEAD/qct_rastertools/icon.png</icon>
+    <experimental>False</experimental>
+    <deprecated>False</deprecated>
+  </pyqgis_plugin>
+  <pyqgis_plugin name="QCT Vector Tools" version="1.3.0">
+    <version>1.3.0</version>
+    <description>Combine or clip multiple vector layers into a single GeoPackage or Shapefile layer, with crop/hide zones drawn on the map. Part of the QCivilTools suite.</description>
+    <about>Registers under QCivilTools &gt; Vector Tools. A single, tab-free
+window for two common vector operations, chosen automatically from
+the number of input layers: with two or more input layers, combine
+them in a user-controlled stacking order — either merge into one
+output layer, reconciling differing attribute schemas (union of
+fields, NULL-filled) and, where geometry types differ, either
+erroring out or writing one output layer per geometry type
+(user&#x27;s choice); or write one output layer per input layer, each
+kept unchanged (own field schema, no merging) apart from
+reprojection and zone clipping. With a single input layer, clip
+it against one or more crop zones (keep) and hide zones
+(exclude). Crop and hide zones are available in both modes — a
+Combine can be clipped to an area the same way a single-layer
+Clip can, applied to every output; zones are optional for Combine
+and required for Clip. Each zone is drawn live on the map as a
+box or polygon, taken from an existing polygon layer, or both,
+shown as red rubber-band overlays (solid for crop, dashed for
+hide) while editing. Crop zones are unioned to form the keep
+area; hide zones are unioned and subtracted from it. Output goes
+to either a GeoPackage layer or an Esri Shapefile (one .shp file
+per output layer), with an option to add the result to the map
+on completion. A progress bar and status log report per-feature
+and per-layer outcomes for long-running combine/clip operations.</about>
+    <qgis_minimum_version>3.16</qgis_minimum_version>
+    <qgis_maximum_version>4.99.0</qgis_maximum_version>
+    <homepage>https://github.com/QCivilTools/QCivilTools-VectorTools</homepage>
+    <tracker>https://github.com/QCivilTools/QCivilTools-VectorTools/issues</tracker>
+    <repository>https://github.com/QCivilTools/QCivilTools-VectorTools</repository>
+    <author_name>Dat Vu</author_name>
+    <author_email>datmast@gmail.com</author_email>
+    <category>Vector</category>
+    <tags>vector,combine,merge,clip,crop,geopackage,gpkg,civil,gis,qciviltools</tags>
+    <changelog>1.3.0 - Approved. Rolls up 1.2.1-1.2.3: Combine mode can
+now write one output layer per input layer instead of merging;
+added QGIS 4.x/Qt6 support (qgisMaximumVersion=4.99.0,
+version-safe QgsField construction, enum-class-safe geometry
+grouping) and adopted the current QCT naming convention (stable
+qct_vectortools folder, QCT-&lt;Tool-Name&gt;-&lt;version&gt; ZIP name); fixed
+the window opening too small/cramped and in an unreliable screen
+position; the output file is no longer required — leaving it
+blank now writes to a temporary file instead of blocking.
+1.2.3 - The output file is no longer required: leaving it
+blank now writes to a temporary file (tempfile.mkstemp, a unique
+path, never the old file left behind) instead of blocking with a
+warning; the output layer name falls back to &quot;combined&quot;/&quot;clipped&quot;
+the same way. The output path field shows a placeholder saying so.
+1.2.2 - Fixed the window being too small/cramped to work in
+comfortably and opening in an unreliable screen position: it now
+opens centred over the QGIS main window, defaults to a larger
+size with a sane minimum, and the left-hand controls scroll
+instead of being squeezed when the window is small; the help
+panel can no longer be dragged to zero width by accident.
+1.2.1 - QGIS 4.x / Qt6 support: version-safe QgsField
+construction for combined attribute schemas (QMetaType.Type on
+QGIS 3.38+/4.x, QVariant.Type on 3.36 and earlier), and
+geometry-family grouping normalised to plain ints so it survives
+the 3.36+ QgsWkbTypes.GeometryType -&gt; Qgis.GeometryType split.
+qgisMaximumVersion raised to 4.99.0. Adopted the current QCT
+naming convention (stable qct_vectortools plugin folder; ZIP
+named QCT-VectorTools-&lt;version&gt;.zip).
+1.2.0 - Added a &quot;write one output layer per input layer&quot;
+option to Combine mode, alongside the existing merge — each
+input layer is kept separate (own field schema untouched) but
+still reprojected and zone-clipped like the merged output.
+1.1.0 - Crop/hide zones are now available in Combine mode
+as well as Clip (optional for Combine, still required for Clip),
+applied to the merged output. Added Esri Shapefile as an output
+format alongside GeoPackage.
+1.0.0 - Initial release. Combine (2+ layers, ordered merge,
+schema reconciliation) and clip (1 layer, crop/hide zones drawn on
+map or from a layer) into a GeoPackage, with live red rubber-band
+zone overlays and a progress/status log.</changelog>
+    <file_name>qct_vectortools.1.3.0.zip</file_name>
+    <download_url>https://raw.githubusercontent.com/QCivilTools/QCivilTools-VectorTools/HEAD/QCT-VectorTools-1_3_0.zip</download_url>
+    <icon>https://raw.githubusercontent.com/QCivilTools/QCivilTools-VectorTools/HEAD/qct_vectortools/icon.png</icon>
+    <experimental>False</experimental>
+    <deprecated>False</deprecated>
+  </pyqgis_plugin>
+  <pyqgis_plugin name="QCT Watershed Delineation" version="1.2.0">
+    <version>1.2.0</version>
+    <description>Automated two-phase watershed delineation supporting WhiteboxTools, TauDEM, and GRASS GIS engines: DEM preprocessing, stream network extraction, outlet snapping, watershed and subbasin analysis.</description>
+    <about>QCT Watershed Delineation is part of the QCivilTools civil engineering plugin suite. Two-phase automated watershed delineation supporting WhiteboxTools, TauDEM, and GRASS GIS. Phase 1: Fill DEM, D8 Flow Direction, Flow Accumulation, Extract Streams, Vectorize. Phase 2: Snap Pour Points, Delineate Watershed, Longest Flow Path, Subbasins, Subbasin Info. Outlet points can be picked interactively on the QGIS map canvas.</about>
+    <qgis_minimum_version>3.16</qgis_minimum_version>
+    <qgis_maximum_version>4.99</qgis_maximum_version>
+    <homepage>https://github.com/QCivilTools/QCivilTools-Watershed-delineation</homepage>
+    <tracker>https://github.com/QCivilTools/QCivilTools-Watershed-delineation/issues</tracker>
+    <repository>https://github.com/QCivilTools/QCivilTools-Watershed-delineation</repository>
+    <author_name>Dat Vu</author_name>
+    <author_email>datmast@gmail.com</author_email>
+    <category>Plugins</category>
+    <tags>watershed,delineation,WhiteboxTools,TauDEM,GRASS,hydrology,DEM,subbasin,flow accumulation,stream network,civil engineering,pour point</tags>
+    <changelog>1.2.0 - Full-screen two-column window, no scroll bars, larger buttons, hideable help with install guides for WhiteboxTools, TauDEM (MS-MPI) and GRASS. Phase 2 much faster on large DEMs (vectorised subbasins, per-basin LFP) with a live progress bar. GRASS: stream vector validated against the stream raster with automatic fallbacks; exact longest flow path from D8 flow distance; subbasin crash at DEM edge fixed. All engines: SLP_EA is now a true equal-area slope (2A/L2); LFP_UP, LFP_DN and slopes from the full DEM profile; tiny subbasins get a flow path; each outlet&#x27;s watershed gets its own LFP. 1.1.0 - QGIS 4.x (Qt6) support. Area, LFP length, slope and cell size measured through the data CRS (feet, metres, geographic). 1.0.0 - Initial public release.</changelog>
+    <file_name>qct_watershed.1.2.0.zip</file_name>
+    <download_url>https://raw.githubusercontent.com/QCivilTools/QCivilTools-Watershed-delineation/HEAD/qct_watershed_1.2.0.zip</download_url>
+    <experimental>False</experimental>
+    <deprecated>False</deprecated>
+  </pyqgis_plugin>
+</plugins>
