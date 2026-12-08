@@ -16,7 +16,7 @@ from urllib.parse import quote, urljoin, urlparse
 
 import qgis.utils
 from qgis.core import Qgis, QgsApplication, QgsNetworkAccessManager, QgsSettings
-from qgis.PyQt.QtCore import QEventLoop, QUrl
+from qgis.PyQt.QtCore import QEventLoop, QUrl, QXmlStreamReader
 from qgis.PyQt.QtNetwork import QNetworkReply, QNetworkRequest
 
 PLUGIN_DIR = os.path.dirname(__file__)
@@ -25,6 +25,8 @@ LIBRARY_FILENAME = "qct_pluginmanager_library.json"
 SETTINGS = "qct_pluginmanager/"
 AUTH_SETTING = "qct_pluginmanager/github"
 API = "https://api.github.com"
+RAW = "https://raw.githubusercontent.com"
+FEED_URL = RAW + "/QCivilTools/QCivilTools-PluginManager/HEAD/plugins.xml"
 TRUSTED_DOMAINS = ("github.com", "githubusercontent.com")
 MAX_REDIRECTS = 5
 MAX_UNPACKED_BYTES = 500 * 1024 * 1024
@@ -208,7 +210,64 @@ def _file_url(entry, path, token):
     base = f"{entry['owner']}/{entry['repo']}"
     if token:
         return f"{API}/repos/{base}/contents/{quote(path)}"
-    return f"https://raw.githubusercontent.com/{base}/HEAD/{quote(path)}"
+    return f"{RAW}/{base}/HEAD/{quote(path)}"
+
+
+def _source_build(entry, metadata, token):
+    """Build made from the repo's source code, as a list of 0 or 1."""
+    version = parse_version(metadata.get("version"))
+    if not version:
+        return []
+    base = f"{entry['owner']}/{entry['repo']}"
+    url = (f"{API}/repos/{base}/zipball" if token
+           else f"https://codeload.github.com/{base}/zip/HEAD")
+    return [{"version": version, "rank": 1, "source": "source code", "url": url,
+             "test": is_test_build(version, metadata), "notes": ""}]
+
+
+def parse_feed(data):
+    """plugins.xml -> {plugin folder: [build, ...]}."""
+    feed = {}
+    reader = QXmlStreamReader(data)
+    reader.readNextStartElement()
+    while reader.readNextStartElement():
+        item = {}
+        while reader.readNextStartElement():
+            item[str(reader.name())] = reader.readElementText()
+        version = parse_version(item.get("version"))
+        if version and item.get("download_url"):
+            metadata = {"version": item["version"],
+                        "changelog": item.get("changelog", ""),
+                        "experimental": item.get("experimental", ""),
+                        "qgisMinimumVersion": item.get("qgis_minimum_version"),
+                        "qgisMaximumVersion": item.get("qgis_maximum_version")}
+            feed.setdefault(item.get("file_name", "").partition(".")[0], []).append({
+                "version": version, "rank": 2, "source": "plugins.xml", "notes": "",
+                "test": is_test_build(version, metadata),
+                "url": item["download_url"], "metadata": metadata})
+    if reader.hasError() or not feed:
+        raise ManagerError("plugins.xml on GitHub cannot be read.")
+    return feed
+
+
+def load_feed():
+    """Fetch plugins.xml: one plain download, no GitHub API limit."""
+    return parse_feed(fetch(FEED_URL))
+
+
+def feed_builds(entry, feed):
+    """Like find_builds, but from plugins.xml and the repo's metadata.txt."""
+    builds, metadata = list(feed.get(entry["folder"], [])), {}
+    path = entry["folder"] + "/metadata.txt"
+    try:
+        metadata = parse_metadata(
+            fetch(_file_url(entry, path, None)).decode("utf-8", "replace"))
+    except NotFound:
+        if not builds:
+            raise
+    builds += _source_build(entry, metadata, None)
+    builds.sort(key=lambda b: (b["version"], b["rank"]), reverse=True)
+    return builds, metadata
 
 
 def _release_builds(entry, releases, token):
@@ -263,34 +322,47 @@ def find_builds(entry, token=None):
         raw = fetch(_file_url(entry, meta_path, token), token,
                     "application/vnd.github.raw+json")
         metadata = parse_metadata(raw.decode("utf-8", "replace"))
-        version = parse_version(metadata.get("version"))
-        if version:
-            url = (f"{base}/zipball" if token else "https://codeload.github.com/"
-                   f"{entry['owner']}/{entry['repo']}/zip/HEAD")
-            builds.append({"version": version, "rank": 1, "source": "source code",
-                           "test": is_test_build(version, metadata), "url": url,
-                           "notes": "", "metadata": metadata})
+        builds += _source_build(entry, metadata, token)
     builds.sort(key=lambda b: (b["version"], b["rank"]), reverse=True)
     return builds, metadata
 
 
-def check_plugin(entry, token=None, include_tests=False):
-    """Compare GitHub with the installed copy; never raises ManagerError."""
+def check_plugin(entry, feed, token=None):
+    """Look up one plugin on GitHub; never raises ManagerError.
+
+    The API (60 requests an hour without a token) is used only with a
+    token, or for repos the user added.
+    """
     row = {"entry": entry, "name": entry["name"], "folder": entry["folder"],
            "installed": None, "latest": None, "build": None, "notes": "",
-           "status": "", "action": ""}
+           "status": "", "action": "", "builds": [], "metadata": {}, "error": ""}
     try:
-        builds, metadata = find_builds(entry, token)
+        if token or entry.get("user"):
+            row["builds"], row["metadata"] = find_builds(entry, token)
+        else:
+            row["builds"], row["metadata"] = feed_builds(entry, feed)
     except ManagerError as e:
-        row["status"] = str(e)
-        row["installed"] = installed_version(row["folder"])
-        return row
+        row["error"] = str(e)
+    for build in row["builds"]:
+        # Published before the A.B.0 rule, so not a test build.
+        if version_text(build["version"]) == entry.get("released"):
+            build["test"] = False
+    metadata = row["metadata"]
     if entry.get("user") and metadata:
         row["name"] = metadata.get("name", row["name"])
     if not row["folder"]:
         row["folder"] = QgsSettings().value(
             f"{SETTINGS}folders/{entry['owner']}_{entry['repo']}", "") or ""
-    row["installed"] = installed_version(row["folder"])
+    return row
+
+
+def compare(row, include_tests=False):
+    """Fill in latest, status and action. No network, so it is free to repeat."""
+    builds, metadata = row["builds"], row["metadata"]
+    row.update(build=None, latest=None, notes="", action="", status=row["error"],
+               installed=installed_version(row["folder"]))
+    if row["error"]:
+        return row
     usable = [b for b in builds if include_tests or not b["test"]]
     if not usable:
         row["status"] = ("Test builds only" if builds
@@ -298,16 +370,17 @@ def check_plugin(entry, token=None, include_tests=False):
         return row
     build = usable[0]
     row["build"], row["latest"] = build, build["version"]
+    # The repo's metadata.txt speaks for this build only if versions match;
+    # otherwise the ZIP's own metadata.txt is checked after the download.
+    same = parse_version(metadata.get("version")) == build["version"]
+    own = build.get("metadata") or (metadata if same else {})
     # One paragraph per version, without the line breaks of metadata.txt.
     changelog = re.sub(r"\s*\n\s*(?!v?\d+\.\d+(\.\d+)?\s*[-:])", " ",
-                       metadata.get("changelog", "").strip())
+                       (own or metadata).get("changelog", "").strip())
     changelog = re.sub(r"\s*\n\s*", "\n\n", changelog)
     notes = [build["notes"].strip(), changelog]
     row["notes"] = "\n\n".join(n for n in notes if n)
-    # The repo's metadata.txt speaks for this build only if versions match;
-    # otherwise the ZIP's own metadata.txt is checked after the download.
-    if (parse_version(metadata.get("version")) == build["version"]
-            and not is_compatible(metadata)):
+    if own and not is_compatible(own):
         row["status"] = "Not for this QGIS version"
     elif row["installed"] is None:
         row["status"], row["action"] = "Not installed", "Install"

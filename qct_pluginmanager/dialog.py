@@ -37,9 +37,11 @@ HELP_HTML = """
 <h3>QCT Plugin Manager __VERSION__</h3>
 <p>Installs and updates QCivilTools plugins straight from GitHub.</p>
 <h4>Where versions come from</h4>
-<p>For each repo it takes the highest version found in GitHub Releases,
-in ZIP files stored in the repo (the version must be in the file name,
-e.g. <code>QCT-RasterTools-1_1_0.zip</code>), or in the source code.</p>
+<p>QCT plugins: the highest version in <code>plugins.xml</code> (rebuilt
+from the ZIPs in the repos) or in the repo's source code. This has no
+hourly limit. GitHub can take about 5 minutes to show a new upload.</p>
+<p>Repos you added, or all repos once a token is set: GitHub Releases,
+ZIP files with the version in their name, and source code.</p>
 <h4>Test builds</h4>
 <p>A version ending above 0 (1.1.<b>1</b>), a GitHub pre-release or an
 experimental plugin is a test build. These are hidden unless
@@ -52,8 +54,9 @@ itself needs a QGIS restart after its own update.</p>
 <h4>Backups</h4>
 <p>The previous copy of each plugin is kept in:<br><code>__BACKUP__</code></p>
 <h4>GitHub token</h4>
-<p>Only needed for private repos, or if you reach GitHub's limit of 60
-requests an hour (one check uses 2 per plugin). It is stored encrypted
+<p>Not needed for QCT plugins. It is for private repos, or if you added
+many repos and reach GitHub's limit of 60 requests an hour (each added
+repo uses 2 per check). It is stored encrypted
 by QGIS, which asks for your master password. Use a fine-grained,
 read-only token (Contents: read). Enter nothing to clear it.</p>
 """
@@ -99,7 +102,7 @@ class PluginManagerDialog(QDialog):
         self.check_button = self._button("Check for updates", self.check)
         self.update_all_button = self._button("Update all", self.update_all)
         self.tests_box = QCheckBox("Include test builds")
-        self.tests_box.toggled.connect(self.check)
+        self.tests_box.toggled.connect(self._compare_all)
         self.add_button = self._button("Add repo...", self.add_repo)
         self.remove_button = self._button("Remove repo", self.remove_repo)
         self.token_button = self._button("GitHub token...", self.set_token)
@@ -159,6 +162,11 @@ class PluginManagerDialog(QDialog):
             bar.addWidget(widget)
         bar.addStretch()
         return bar
+
+    def _compare_all(self, *_args):
+        for row in self.rows:
+            core.compare(row, self.tests_box.isChecked())
+        self._fill_table()
 
     def _fill_table(self):
         selected = self.table.currentRow()
@@ -231,12 +239,18 @@ class PluginManagerDialog(QDialog):
             if self.token is None:
                 self.token = core.load_token()
             rows = []
+            feed = {}
+            if not self.token:
+                try:
+                    feed = core.load_feed()
+                except core.ManagerError as e:
+                    self.log(f"WARNING - plugins.xml: {e} Versions may be out of date.")
             for entry in entries:
-                row = core.check_plugin(entry, self.token, self.tests_box.isChecked())
+                row = core.check_plugin(entry, feed, self.token)
                 rows.append(row)
                 self._step(row["name"], True, "")
             self.rows = rows
-            self._fill_table()
+            self._compare_all()
             updates = sum(r["action"] == "Update" for r in rows)
             self.log(f"Checked {len(rows)} repos, {updates} update(s) available.")
             for name, folder in core.find_duplicates(rows):

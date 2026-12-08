@@ -15,13 +15,14 @@ after a release: **Actions > Rebuild plugins.xml > Run workflow**, or run
 
 ## Option 2: QCT Plugin Manager
 
-Install `QCT-Plugin-Manager-1_0_0.zip` with **Install from ZIP**, then open
+Install the newest `QCT-Plugin-Manager` ZIP with **Install from ZIP**, then open
 **QCivilTools > Plugin Manager**.
 
 ## Releasing a plugin
 
 Upload the ZIP to the plugin's own repo with the version in its name, for
-example `QCT-RasterTools-1_2_0.zip`. Both options pick it up.
+example `QCT-RasterTools-1_2_0.zip`. Then rebuild `plugins.xml`
+(see Option 1); both options read it.
 A new plugin must first be added to
 `qct_pluginmanager/qct_pluginmanager_library.json`.
 

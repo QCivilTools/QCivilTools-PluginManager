@@ -2,8 +2,8 @@
 
 Run from the repo root:  python tools/build_plugins_xml.py
 Needs Python 3.9+ and git. Takes the highest version of each plugin, read
-from metadata.txt inside the ZIP. Test builds (C above 0) are listed only
-when no approved build exists, and are marked experimental.
+from metadata.txt inside the ZIP. A test build (C above 0) newer than the
+approved one is listed as well, marked experimental.
 """
 import configparser
 import html
@@ -40,7 +40,7 @@ def read_zip(path, folder):
     return dict(parser["general"])
 
 
-def newest(repo_dir, folder):
+def newest(repo_dir, folder, released):
     builds = []
     for path in repo_dir.rglob("*.zip"):
         meta = read_zip(path, folder)
@@ -48,8 +48,11 @@ def newest(repo_dir, folder):
             version = tuple(int(n) for n in re.findall(r"\d+", meta["version"])[:3])
             test = (len(version) > 2 and version[2] > 0) or (
                 meta.get("experimental", "").lower() in ("true", "yes"))
+            test = test and meta["version"] != released
             builds.append((not test, version, path.relative_to(repo_dir).as_posix(), meta))
-    return max(builds, key=lambda b: b[:3]) if builds else None
+    best = max(builds, key=lambda b: b[1:3], default=None)
+    approved = max((b for b in builds if b[0]), key=lambda b: b[1:3], default=None)
+    return [b for b in (approved, best if best != approved else None) if b]
 
 
 def to_xml(entry, build, icon):
@@ -79,13 +82,16 @@ def main():
                 url = f"https://github.com/{entry['owner']}/{entry['repo']}"
                 subprocess.run(["git", "clone", "-q", "--depth", "1", url,
                                 str(repo_dir)], check=True)
-            build = newest(repo_dir, entry["folder"])
-            if not build:
+            builds = newest(repo_dir, entry["folder"], entry.get("released"))
+            if not builds:
                 print(f"SKIPPED {entry['name']}: no plugin ZIP in {entry['repo']}")
                 continue
             icon = f"{entry['folder']}/icon.png"
-            items.append(to_xml(entry, build, icon if (repo_dir / icon).is_file() else ""))
-            print(f"{entry['name']} {build[3]['version']}  <-  {build[2]}")
+            if not (repo_dir / icon).is_file():
+                icon = ""
+            for build in builds:
+                items.append(to_xml(entry, build, icon))
+                print(f"{entry['name']} {build[3]['version']}  <-  {build[2]}")
     text = '<?xml version="1.0" encoding="UTF-8"?>\n<plugins>\n%s\n</plugins>\n'
     (ROOT / "plugins.xml").write_text(text % "\n".join(items), encoding="utf-8")
 

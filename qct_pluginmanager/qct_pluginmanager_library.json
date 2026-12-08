@@ -1,7 +1,7 @@
 {
   "plugins": [
     {"owner": "QCivilTools", "repo": "QCivilTools-PluginManager", "folder": "qct_pluginmanager", "name": "QCT Plugin Manager"},
-    {"owner": "QCivilTools", "repo": "QCT-GIS2DXF-Exporter", "folder": "QCT_GIS2DXF", "name": "QCT GIS2DXF Exporter"},
+    {"owner": "QCivilTools", "repo": "QCT-GIS2DXF-Exporter", "folder": "QCT_GIS2DXF", "released": "1.1.1", "name": "QCT GIS2DXF Exporter"},
     {"owner": "QCivilTools", "repo": "QCivilTools-HEC-RAS-manager", "folder": "qct_hecras", "name": "QCT HEC-RAS Manager"},
     {"owner": "QCivilTools", "repo": "QCT-NZ-Elevation-Imagery-Importer", "folder": "qct_nz_elevation_imagery_importer", "name": "QCT NZ Elevation & Imagery Importer",
      "update_note": "Updating resets its dataset list and saved tile indexes to the ones in the ZIP. Your current copy is kept in the backup folder."},
