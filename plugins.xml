@@ -1,38 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <plugins>
-  <pyqgis_plugin name="QCT Plugin Manager" version="1.0.0">
-    <version>1.0.0</version>
-    <description>Install and update QCivilTools plugins from GitHub in one window. Part of the QCivilTools suite.</description>
-    <about>Registers under QCivilTools &gt; Plugin Manager. Lists every
-QCivilTools plugin with its installed and latest GitHub version,
-and an Install, Update or Reinstall button. The latest version is
-the highest one found in GitHub Releases, ZIP files stored in the
-repo, or the source code. Update all, release notes, optional test
-builds, and extra repos added by the user. Downloads are HTTPS from
-GitHub only and are checked before anything changes. Plugins reload
-without a QGIS restart, the previous copy is kept as a backup, and
-a version that fails to start is rolled back. An optional GitHub
-token for private repos is stored encrypted by QGIS.</about>
-    <qgis_minimum_version>3.16</qgis_minimum_version>
-    <qgis_maximum_version>4.99.0</qgis_maximum_version>
-    <homepage>https://github.com/QCivilTools/QCivilTools-PluginManager</homepage>
-    <tracker>https://github.com/QCivilTools/QCivilTools-PluginManager/issues</tracker>
-    <repository>https://github.com/QCivilTools/QCivilTools-PluginManager</repository>
-    <author_name>Dat Vu</author_name>
-    <author_email>datmast@gmail.com</author_email>
-    <category>Plugins</category>
-    <tags>plugin manager,update,install,github,civil,qciviltools</tags>
-    <changelog>1.0.0 - Initial release. Install, update and reinstall QCT plugins from GitHub.</changelog>
-    <file_name>qct_pluginmanager.1.0.0.zip</file_name>
-    <download_url>https://raw.githubusercontent.com/QCivilTools/QCivilTools-PluginManager/HEAD/QCT-Plugin-Manager-1_0_0.zip</download_url>
-    <icon>https://raw.githubusercontent.com/QCivilTools/QCivilTools-PluginManager/HEAD/qct_pluginmanager/icon.png</icon>
-    <experimental>False</experimental>
-    <deprecated>False</deprecated>
-  </pyqgis_plugin>
-  <pyqgis_plugin name="QCivilTools Plugin Manager" version="1.0.6">
-    <version>1.0.6</version>
-    <description>Install and update the QCivilTools (QCT) suite of civil engineering plugins, and other plugins from GitHub, in one window.</description>
-    <about>Registers under QCivilTools &gt; QCivilTools Plugin Manager.
+  <pyqgis_plugin name="QCivilTools GitHub Plugin Manager" version="1.0.8">
+    <version>1.0.8</version>
+    <description>Install and update QGIS plugins straight from GitHub, including ones not on the official QGIS plugin list, plus the full QCivilTools (QCT) civil engineering suite.</description>
+    <about>Registers under QCivilTools &gt; QCivilTools GitHub Plugin Manager.
+Installs and updates QGIS plugins straight from GitHub repos, including
+plugins that are not on the official QGIS plugin repository.
 QCivilTools (QCT) is a free suite of QGIS plugins for civil and
 hydraulic engineering design, made by Dat Vu from everyday civil
 design work: road design, surfaces, HEC-RAS, watersheds, elevation
@@ -53,8 +26,13 @@ for private repos is stored encrypted by QGIS.</about>
     <author_name>Dat Vu</author_name>
     <author_email>datmast@gmail.com</author_email>
     <category>Plugins</category>
-    <tags>qciviltools,qct,plugin manager,update,install,github,civil,qciviltools</tags>
-    <changelog>1.0.6 - Introduction no longer limited to New Zealand; shows the author
+    <tags>qciviltools,qct,plugin manager,github plugins,update,install,github,civil,qciviltools</tags>
+    <changelog>1.0.8 - Help and the Other GitHub plugins tab now explain step by step
+how to add and install a plugin from a GitHub repo, which repos work,
+private repos, limits and safety.
+1.0.7 - Renamed QCivilTools GitHub Plugin Manager, to show it also
+installs plugins from any GitHub repo, not only the official QGIS list.
+1.0.6 - Introduction no longer limited to New Zealand; shows the author
 and contact email from metadata.txt, also in Help.
 1.0.5 - Fixed the SSL certificate error on codeload.github.com: when
 plugins.xml is behind, the plugin&#x27;s ZIP is now taken from its repo
@@ -74,8 +52,8 @@ shows the actual error.
 checked through plugins.xml and metadata.txt instead of the GitHub
 API. Ticking &quot;Include test builds&quot; no longer checks GitHub again.
 1.0.0 - Initial release. Install, update and reinstall QCT plugins from GitHub.</changelog>
-    <file_name>qct_pluginmanager.1.0.6.zip</file_name>
-    <download_url>https://raw.githubusercontent.com/QCivilTools/QCivilTools-PluginManager/HEAD/QCT-Plugin-Manager-1_0_6.zip</download_url>
+    <file_name>qct_pluginmanager.1.0.8.zip</file_name>
+    <download_url>https://raw.githubusercontent.com/QCivilTools/QCivilTools-PluginManager/HEAD/QCT-Plugin-Manager-1_0_8.zip</download_url>
     <icon>https://raw.githubusercontent.com/QCivilTools/QCivilTools-PluginManager/HEAD/qct_pluginmanager/icon.png</icon>
     <experimental>True</experimental>
     <deprecated>False</deprecated>

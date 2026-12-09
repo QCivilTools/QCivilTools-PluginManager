@@ -1,7 +1,7 @@
 """
 dialog.py
 
-QCivilTools Plugin Manager window (non-modal). Left: two tabs, one for
+QCivilTools GitHub Plugin Manager window (non-modal). Left: two tabs, one for
 the QCivilTools plugins and one for other GitHub repos the user adds,
 then progress and log. Right: release notes and help. All GitHub and
 file work goes through core.py.
@@ -33,25 +33,30 @@ from qgis.PyQt.QtWidgets import (
 
 from . import core
 
-TITLE = "QCivilTools Plugin Manager"
+TITLE = "QCivilTools GitHub Plugin Manager"
 
 QCT_INTRO = """
 <b>QCivilTools (QCT)</b> is a free, open-source suite of QGIS plugins for
 civil and hydraulic engineering design. Each tool adds itself to the
-<b>QCivilTools</b> menu.<br>
+<b>QCivilTools</b> menu. To install plugins from any other GitHub repo,
+use the <b>Other GitHub plugins</b> tab.<br>
 Made by <b>__AUTHOR__</b>, based on everyday civil design work.
 Contact: <a href="mailto:__EMAIL__">__EMAIL__</a> &middot; Source code and issues:
 <a href="https://github.com/QCivilTools">github.com/QCivilTools</a>
 """
 
 OTHER_INTRO = """
-Plugins from other GitHub repos. They are <b>not part of QCivilTools</b>
-and are not checked by it, so only add repos you trust. Use
-<b>Add repo...</b> with <code>owner/repo</code> or a github.com link.
+Install QGIS plugins straight from GitHub, including ones that are
+<b>not on the official QGIS plugin repository</b>.
+<b>How:</b> click <b>Add repo...</b>, paste the plugin's GitHub address
+(e.g. <code>https://github.com/owner/repo</code> or <code>owner/repo</code>),
+then click <b>Install</b>. Later, <b>Check for updates</b> shows new
+versions. These plugins are <b>not part of QCivilTools</b> and are not
+checked by it: only add repos you trust. See <b>Help</b> for details.
 """
 
 HELP_HTML = """
-<h3>QCivilTools Plugin Manager __VERSION__</h3>
+<h3>QCivilTools GitHub Plugin Manager __VERSION__</h3>
 <p>By __AUTHOR__ (<a href="mailto:__EMAIL__">__EMAIL__</a>)</p>
 <p>Installs and updates plugins straight from GitHub, without
 restarting QGIS.</p>
@@ -61,11 +66,42 @@ the QCivilTools repos) or the repo's source code. This has no hourly
 limit. GitHub can take about 5 minutes to show a new upload.</p>
 <p>A version ending above 0 (1.1.<b>1</b>) is a test build. Test builds
 are hidden unless <b>Include test builds</b> is ticked.</p>
-<h4>Other GitHub plugins tab</h4>
-<p>Versions come from GitHub Releases, ZIP files with the version in
-their name, or the source code. Only a GitHub pre-release or an
-experimental plugin counts as a test build. Each repo uses 2 of
-GitHub's 60 requests an hour per check.</p>
+<h4>Add a plugin from GitHub</h4>
+<ol>
+<li>Open the <b>Other GitHub plugins</b> tab.</li>
+<li>Click <b>Add repo...</b> and paste the repo's address, for example
+<code>https://github.com/owner/repo</code> or just
+<code>owner/repo</code>. Copy it from the browser's address bar on
+the repo's GitHub page.</li>
+<li>The plugin appears in the list with its latest version. Click
+<b>Install</b>.</li>
+<li>Later, click <b>Check for updates</b>; an <b>Update</b> button
+appears when a newer version is out. <b>Update all</b> updates every
+plugin on the tab.</li>
+<li>To stop following a repo, select it and click <b>Remove repo</b>.
+This does not uninstall the plugin; use
+<b>Plugins &gt; Manage and Install Plugins</b> for that.</li>
+</ol>
+<p><b>Which repos work:</b> any GitHub repo that holds a QGIS plugin,
+meaning a folder with <code>metadata.txt</code> and
+<code>__init__.py</code>, or a plugin ZIP. The plugin does not need to
+be on plugins.qgis.org, and the author does not need to do anything
+special.</p>
+<p><b>Where the version comes from:</b> the highest version found in
+the repo's GitHub Releases (a ZIP attached to a release), in ZIP files
+stored in the repo with the version in their name, or in the source
+code's <code>metadata.txt</code>.</p>
+<p><b>Test builds:</b> a GitHub pre-release, or a plugin marked
+experimental, is hidden unless <b>Include test builds</b> is ticked.</p>
+<p><b>Private repos:</b> click <b>GitHub token...</b> and enter a
+read-only token from your GitHub account (Settings &gt; Developer
+settings &gt; Fine-grained tokens, Contents: read).</p>
+<p><b>Limits:</b> without a token, GitHub allows 60 requests an hour,
+and each added repo uses 2 per check. If you see "GitHub hourly limit
+reached", wait up to an hour or set a token.</p>
+<p><b>Safety:</b> a plugin runs with the same rights as QGIS. Only add
+repos from authors you trust. The download is checked, and the old
+version kept as a backup, but the code itself is not reviewed.</p>
 <h4>Install, Update, Reinstall</h4>
 <p>The download is checked before anything changes. The plugin is then
 swapped and reloaded; its open window closes. If a new version fails

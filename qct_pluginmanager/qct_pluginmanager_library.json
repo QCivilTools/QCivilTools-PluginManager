@@ -1,6 +1,6 @@
 {
   "plugins": [
-    {"owner": "QCivilTools", "repo": "QCivilTools-PluginManager", "folder": "qct_pluginmanager", "name": "QCivilTools Plugin Manager",
+    {"owner": "QCivilTools", "repo": "QCivilTools-PluginManager", "folder": "qct_pluginmanager", "name": "QCivilTools GitHub Plugin Manager",
      "purpose": "Installs and updates QCivilTools plugins"},
     {"owner": "QCivilTools", "repo": "QCT-GIS2DXF-Exporter", "folder": "QCT_GIS2DXF", "released": "1.1.1", "name": "QCT GIS2DXF Exporter",
      "purpose": "Exports vectors and rasters to AutoCAD DXF"},

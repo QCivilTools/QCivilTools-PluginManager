@@ -1,16 +1,18 @@
 [general]
-name=QCivilTools Plugin Manager
+name=QCivilTools GitHub Plugin Manager
 qgisMinimumVersion=3.16
 qgisMaximumVersion=4.99.0
-description=Install and update the QCivilTools (QCT) suite of civil engineering plugins, and other plugins from GitHub, in one window.
-version=1.0.6
+description=Install and update QGIS plugins straight from GitHub, including ones not on the official QGIS plugin list, plus the full QCivilTools (QCT) civil engineering suite.
+version=1.0.8
 author=Dat Vu
 email=datmast@gmail.com
 homepage=https://github.com/QCivilTools/QCivilTools-PluginManager
 tracker=https://github.com/QCivilTools/QCivilTools-PluginManager/issues
 repository=https://github.com/QCivilTools/QCivilTools-PluginManager
 
-about=Registers under QCivilTools > QCivilTools Plugin Manager.
+about=Registers under QCivilTools > QCivilTools GitHub Plugin Manager.
+    Installs and updates QGIS plugins straight from GitHub repos, including
+    plugins that are not on the official QGIS plugin repository.
     QCivilTools (QCT) is a free suite of QGIS plugins for civil and
     hydraulic engineering design, made by Dat Vu from everyday civil
     design work: road design, surfaces, HEC-RAS, watersheds, elevation
@@ -24,7 +26,12 @@ about=Registers under QCivilTools > QCivilTools Plugin Manager.
     version that fails to start is rolled back. An optional GitHub token
     for private repos is stored encrypted by QGIS.
 
-changelog=1.0.6 - Introduction no longer limited to New Zealand; shows the author
+changelog=1.0.8 - Help and the Other GitHub plugins tab now explain step by step
+    how to add and install a plugin from a GitHub repo, which repos work,
+    private repos, limits and safety.
+    1.0.7 - Renamed QCivilTools GitHub Plugin Manager, to show it also
+    installs plugins from any GitHub repo, not only the official QGIS list.
+    1.0.6 - Introduction no longer limited to New Zealand; shows the author
     and contact email from metadata.txt, also in Help.
     1.0.5 - Fixed the SSL certificate error on codeload.github.com: when
     plugins.xml is behind, the plugin's ZIP is now taken from its repo
@@ -45,7 +52,7 @@ changelog=1.0.6 - Introduction no longer limited to New Zealand; shows the autho
     API. Ticking "Include test builds" no longer checks GitHub again.
     1.0.0 - Initial release. Install, update and reinstall QCT plugins from GitHub.
 
-tags=qciviltools,qct,plugin manager,update,install,github,civil,qciviltools
+tags=qciviltools,qct,plugin manager,github plugins,update,install,github,civil,qciviltools
 category=Plugins
 icon=icon.png
 experimental=False

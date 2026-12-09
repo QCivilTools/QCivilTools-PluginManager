@@ -1,7 +1,7 @@
 """
 plugin.py
 
-QCivilTools Plugin Manager — Plugin class: initGui/unload, menu + toolbar
+QCivilTools GitHub Plugin Manager — Plugin class: initGui/unload, menu + toolbar
 registration under the shared QCivilTools menu (see
 qct_menu_helper.py).
 """
@@ -27,7 +27,7 @@ def _get_or_create_qct_toolbar(iface):
 
 
 class PluginManagerPlugin:
-    """QCivilTools Plugin Manager — install and update QCT plugins from GitHub."""
+    """QCivilTools GitHub Plugin Manager — install and update QCT plugins from GitHub."""
 
     def __init__(self, iface):
         self.iface = iface
@@ -38,7 +38,7 @@ class PluginManagerPlugin:
     def initGui(self):
         icon_path = os.path.join(PLUGIN_DIR, "icon.png")
         self.action = QAction(
-            QIcon(icon_path), "QCivilTools Plugin Manager", self.iface.mainWindow()
+            QIcon(icon_path), "QCivilTools GitHub Plugin Manager", self.iface.mainWindow()
         )
         self.action.setStatusTip(
             "Install and update QCivilTools plugins from GitHub"

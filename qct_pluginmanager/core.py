@@ -1,7 +1,7 @@
 """
 core.py
 
-QCivilTools Plugin Manager logic, no widgets: find the newest build of each
+QCivilTools GitHub Plugin Manager logic, no widgets: find the newest build of each
 plugin on GitHub, compare it with the installed metadata.txt, and
 install it safely (validate, stage, swap, reload, roll back).
 """
