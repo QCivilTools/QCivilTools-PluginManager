@@ -6,6 +6,9 @@ the QCivilTools plugins and one for other GitHub repos the user adds,
 then progress and log. Right: release notes and help. All GitHub and
 file work goes through core.py.
 """
+import html
+import os
+
 from qgis.PyQt.QtCore import Qt, QTimer
 from qgis.PyQt.QtWidgets import (
     QAbstractItemView,
@@ -57,7 +60,6 @@ checked by it: only add repos you trust. See <b>Help</b> for details.
 
 HELP_HTML = """
 <h3>QCivilTools GitHub Plugin Manager __VERSION__</h3>
-<p>By __AUTHOR__ (<a href="mailto:__EMAIL__">__EMAIL__</a>)</p>
 <p>Installs and updates plugins straight from GitHub, without
 restarting QGIS.</p>
 <h4>QCivilTools tab</h4>
@@ -122,6 +124,47 @@ def fill_author(html):
     own = core.read_installed(core.SELF_FOLDER) or {}
     return (html.replace("__AUTHOR__", own.get("author", ""))
             .replace("__EMAIL__", own.get("email", "")))
+
+
+def about_html():
+    """About tab: author, the QCivilTools suite with links, licence.
+    Everything comes from metadata.txt, the plugin list and LICENSE."""
+    own = core.read_installed(core.SELF_FOLDER) or {}
+    copyright_line = ""
+    try:
+        with open(os.path.join(core.PLUGIN_DIR, "LICENSE"), encoding="utf-8") as f:
+            copyright_line = next((ln.strip() for ln in f if "Copyright" in ln), "")
+    except OSError:
+        pass
+    tools = "".join(
+        f'<li><a href="https://github.com/{e["owner"]}/{e["repo"]}">'
+        f'{html.escape(e["name"])}</a> &ndash; {html.escape(e.get("purpose", ""))}</li>'
+        for e in core.qct_library())
+    home = own.get("homepage", "")
+    tracker = own.get("tracker", "")
+    return f"""
+<h3>{html.escape(own.get("name", TITLE))} {html.escape(own.get("version", ""))}</h3>
+<p>{html.escape(own.get("description", ""))}</p>
+<h4>Author</h4>
+<p><b>{html.escape(own.get("author", ""))}</b><br>
+<a href="mailto:{own.get("email", "")}">{html.escape(own.get("email", ""))}</a></p>
+<p>QCivilTools grew out of everyday civil design work: each tool does a
+job the author needed in real projects, inside QGIS.</p>
+<h4>The QCivilTools suite</h4>
+<p>Free, open-source QGIS plugins for civil and hydraulic engineering
+design, all under the <b>QCivilTools</b> menu.
+<a href="https://github.com/QCivilTools">github.com/QCivilTools</a></p>
+<ul>{tools}</ul>
+<h4>Links</h4>
+<p><a href="{home}">Source code</a> &middot;
+<a href="{tracker}">Report a problem or suggest a feature</a></p>
+<h4>Licence</h4>
+<p>{html.escape(copyright_line)}<br>
+Free software under the
+<a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public
+License, version 3 or later</a> (GPL-3.0-or-later). You may use, share
+and change it. It comes with no warranty.</p>
+"""
 
 
 def _button(text, slot):
@@ -386,9 +429,13 @@ class PluginManagerDialog(QDialog):
         help_view.setOpenExternalLinks(True)
         help_view.setHtml(fill_author(HELP_HTML).replace("__VERSION__", core.version_text(own))
                           .replace("__BACKUP__", core.backup_dir()))
+        about_view = QTextBrowser()
+        about_view.setOpenExternalLinks(True)
+        about_view.setHtml(about_html())
         tabs = QTabWidget()
         tabs.addTab(self.notes_view, "Release notes")
         tabs.addTab(help_view, "Help")
+        tabs.addTab(about_view, "About")
 
         splitter = QSplitter(Qt.Orientation.Horizontal)
         splitter.addWidget(left)
