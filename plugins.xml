@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <plugins>
-  <pyqgis_plugin name="QCivilTools GitHub Plugin Manager" version="1.0.9">
-    <version>1.0.9</version>
+  <pyqgis_plugin name="QCivilTools GitHub Plugin Manager" version="1.0.10">
+    <version>1.0.10</version>
     <description>Install and update QGIS plugins straight from GitHub, including ones not on the official QGIS plugin list, plus the full QCivilTools (QCT) civil engineering suite.</description>
     <about>Registers under QCivilTools &gt; QCivilTools GitHub Plugin Manager.
 Installs and updates QGIS plugins straight from GitHub repos, including
@@ -27,7 +27,9 @@ for private repos is stored encrypted by QGIS.</about>
     <author_email>datmast@gmail.com</author_email>
     <category>Plugins</category>
     <tags>qciviltools,qct,plugin manager,github plugins,update,install,github,civil,qciviltools</tags>
-    <changelog>1.0.9 - First item in the QCivilTools menu and toolbar, with a separator
+    <changelog>1.0.10 - New icon in the house style: QCT on top, GPM (GitHub Plugin
+Manager) below.
+1.0.9 - First item in the QCivilTools menu and toolbar, with a separator
 line before the other tools. New About tab: author, the QCivilTools
 suite with links, and licence.
 1.0.8 - Help and the Other GitHub plugins tab now explain step by step
@@ -55,8 +57,8 @@ shows the actual error.
 checked through plugins.xml and metadata.txt instead of the GitHub
 API. Ticking &quot;Include test builds&quot; no longer checks GitHub again.
 1.0.0 - Initial release. Install, update and reinstall QCT plugins from GitHub.</changelog>
-    <file_name>qct_pluginmanager.1.0.9.zip</file_name>
-    <download_url>https://raw.githubusercontent.com/QCivilTools/QCivilTools-PluginManager/HEAD/QCT-Plugin-Manager-1_0_9.zip</download_url>
+    <file_name>qct_pluginmanager.1.0.10.zip</file_name>
+    <download_url>https://raw.githubusercontent.com/QCivilTools/QCivilTools-PluginManager/HEAD/QCT-Plugin-Manager-1_0_10.zip</download_url>
     <icon>https://raw.githubusercontent.com/QCivilTools/QCivilTools-PluginManager/HEAD/qct_pluginmanager/icon.png</icon>
     <experimental>True</experimental>
     <deprecated>False</deprecated>
