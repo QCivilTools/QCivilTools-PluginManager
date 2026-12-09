@@ -1,9 +1,10 @@
 """
 dialog.py
 
-QCT Plugin Manager window (non-modal). Left: plugin table, actions,
-progress and log. Right: release notes and help. All GitHub and file
-work goes through core.py.
+QCivilTools Plugin Manager window (non-modal). Left: two tabs, one for
+the QCivilTools plugins and one for other GitHub repos the user adds,
+then progress and log. Right: release notes and help. All GitHub and
+file work goes through core.py.
 """
 from qgis.PyQt.QtCore import Qt, QTimer
 from qgis.PyQt.QtWidgets import (
@@ -15,6 +16,7 @@ from qgis.PyQt.QtWidgets import (
     QHBoxLayout,
     QHeaderView,
     QInputDialog,
+    QLabel,
     QLineEdit,
     QMessageBox,
     QPlainTextEdit,
@@ -31,50 +33,284 @@ from qgis.PyQt.QtWidgets import (
 
 from . import core
 
-COLUMNS = ["Plugin", "Installed", "Latest", "Status", ""]
+TITLE = "QCivilTools Plugin Manager"
+
+QCT_INTRO = """
+<b>QCivilTools (QCT)</b> is a free, open-source suite of QGIS plugins for
+civil and hydraulic engineering design. Each tool adds itself to the
+<b>QCivilTools</b> menu.<br>
+Made by <b>__AUTHOR__</b>, based on everyday civil design work.
+Contact: <a href="mailto:__EMAIL__">__EMAIL__</a> &middot; Source code and issues:
+<a href="https://github.com/QCivilTools">github.com/QCivilTools</a>
+"""
+
+OTHER_INTRO = """
+Plugins from other GitHub repos. They are <b>not part of QCivilTools</b>
+and are not checked by it, so only add repos you trust. Use
+<b>Add repo...</b> with <code>owner/repo</code> or a github.com link.
+"""
 
 HELP_HTML = """
-<h3>QCT Plugin Manager __VERSION__</h3>
-<p>Installs and updates QCivilTools plugins straight from GitHub.</p>
-<h4>Where versions come from</h4>
-<p>QCT plugins: the highest version in <code>plugins.xml</code> (rebuilt
-from the ZIPs in the repos) or in the repo's source code. This has no
-hourly limit. GitHub can take about 5 minutes to show a new upload.</p>
-<p>Repos you added, or all repos once a token is set: GitHub Releases,
-ZIP files with the version in their name, and source code.</p>
-<h4>Test builds</h4>
-<p>A version ending above 0 (1.1.<b>1</b>), a GitHub pre-release or an
-experimental plugin is a test build. These are hidden unless
-<b>Include test builds</b> is ticked.</p>
+<h3>QCivilTools Plugin Manager __VERSION__</h3>
+<p>By __AUTHOR__ (<a href="mailto:__EMAIL__">__EMAIL__</a>)</p>
+<p>Installs and updates plugins straight from GitHub, without
+restarting QGIS.</p>
+<h4>QCivilTools tab</h4>
+<p>Versions come from <code>plugins.xml</code> (rebuilt from the ZIPs in
+the QCivilTools repos) or the repo's source code. This has no hourly
+limit. GitHub can take about 5 minutes to show a new upload.</p>
+<p>A version ending above 0 (1.1.<b>1</b>) is a test build. Test builds
+are hidden unless <b>Include test builds</b> is ticked.</p>
+<h4>Other GitHub plugins tab</h4>
+<p>Versions come from GitHub Releases, ZIP files with the version in
+their name, or the source code. Only a GitHub pre-release or an
+experimental plugin counts as a test build. Each repo uses 2 of
+GitHub's 60 requests an hour per check.</p>
 <h4>Install, Update, Reinstall</h4>
 <p>The download is checked before anything changes. The plugin is then
-swapped and reloaded without restarting QGIS; its open window closes.
-If a new version fails to start, the old one is put back. The manager
-itself needs a QGIS restart after its own update.</p>
+swapped and reloaded; its open window closes. If a new version fails
+to start, the old one is put back. The manager itself needs a QGIS
+restart after its own update.</p>
 <h4>Backups</h4>
 <p>The previous copy of each plugin is kept in:<br><code>__BACKUP__</code></p>
 <h4>GitHub token</h4>
-<p>Not needed for QCT plugins. It is for private repos, or if you added
-many repos and reach GitHub's limit of 60 requests an hour (each added
-repo uses 2 per check). It is stored encrypted
+<p>Not needed for QCivilTools plugins. It is for private repos, or if
+you reach GitHub's limit of 60 requests an hour. It is stored encrypted
 by QGIS, which asks for your master password. Use a fine-grained,
 read-only token (Contents: read). Enter nothing to clear it.</p>
 """
+
+
+def fill_author(html):
+    """Author and email come from metadata.txt, never typed twice."""
+    own = core.read_installed(core.SELF_FOLDER) or {}
+    return (html.replace("__AUTHOR__", own.get("author", ""))
+            .replace("__EMAIL__", own.get("email", "")))
+
+
+def _button(text, slot):
+    button = QPushButton(text)
+    button.setAutoDefault(False)
+    button.clicked.connect(lambda _checked=False: slot())
+    return button
+
+
+def _bar(*widgets):
+    bar = QHBoxLayout()
+    for widget in widgets:
+        bar.addWidget(widget)
+    bar.addStretch()
+    return bar
+
+
+class PluginPage(QWidget):
+    """One tab: a list of repos with its own table and buttons."""
+
+    def __init__(self, owner, third_party):
+        super().__init__()
+        self.owner = owner
+        self.third_party = third_party
+        self.rows = []
+        self.columns = (["Plugin", "Repo", "Installed", "Latest", "Status", ""]
+                        if third_party else
+                        ["Plugin", "What it does", "Installed", "Latest", "Status", ""])
+
+        intro = QLabel(OTHER_INTRO if third_party else fill_author(QCT_INTRO))
+        intro.setWordWrap(True)
+        intro.setOpenExternalLinks(True)
+        intro.setTextFormat(Qt.TextFormat.RichText)
+
+        self.table = QTableWidget(0, len(self.columns))
+        self.table.setHorizontalHeaderLabels(self.columns)
+        self.table.verticalHeader().hide()
+        self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.table.setWordWrap(True)
+        header = self.table.horizontalHeader()
+        for column in range(len(self.columns)):
+            header.setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
+        # Status may hold an error message on the other tab; here it is short.
+        header.setSectionResizeMode(4 if third_party else 1, QHeaderView.ResizeMode.Stretch)
+        self.table.itemSelectionChanged.connect(owner.selection_changed)
+
+        self.check_button = _button("Check for updates", self.check)
+        self.update_all_button = _button("Update all", self.update_all)
+        self.tests_box = QCheckBox("Include test builds")
+        self.tests_box.toggled.connect(self.compare_all)
+        self.controls = [self.table, self.check_button, self.update_all_button,
+                         self.tests_box]
+
+        layout = QVBoxLayout(self)
+        layout.addWidget(intro)
+        layout.addWidget(self.table, 1)
+        layout.addLayout(_bar(self.check_button, self.update_all_button,
+                              self.tests_box))
+        if third_party:
+            self.add_button = _button("Add repo...", self.add_repo)
+            self.remove_button = _button("Remove repo", self.remove_repo)
+            self.token_button = _button("GitHub token...", owner.set_token)
+            self.controls += [self.add_button, self.remove_button, self.token_button]
+            layout.addLayout(_bar(self.add_button, self.remove_button,
+                                  self.token_button))
+
+    # --------------------------------------------------------------- table
+
+    def entries(self):
+        return core.third_party_library() if self.third_party else core.qct_library()
+
+    def compare_all(self, *_args):
+        for row in self.rows:
+            core.compare(row, self.tests_box.isChecked())
+        self.fill_table()
+
+    def fill_table(self):
+        selected = self.table.currentRow()
+        self.table.setRowCount(0)
+        self.table.setRowCount(len(self.rows))
+        for index, row in enumerate(self.rows):
+            latest = core.version_text(row["latest"])
+            if row["build"] and row["build"]["test"]:
+                latest += " (test)"
+            entry = row["entry"]
+            second = (f"{entry['owner']}/{entry['repo']}" if self.third_party
+                      else entry.get("purpose", ""))
+            values = [row["name"], second, core.version_text(row["installed"]) or "-",
+                      latest or "-", row["status"]]
+            for column, value in enumerate(values):
+                item = QTableWidgetItem(value)
+                item.setToolTip(value)
+                if row["action"] == "Update":
+                    font = item.font()
+                    font.setBold(True)
+                    item.setFont(font)
+                self.table.setItem(index, column, item)
+            if row["action"]:
+                self.table.setCellWidget(index, 5, _button(
+                    row["action"], lambda r=row: self.run_installs([r])))
+        self.table.resizeRowsToContents()
+        if 0 <= selected < len(self.rows):
+            self.table.selectRow(selected)
+        self.owner.selection_changed()
+
+    def selected(self):
+        index = self.table.currentRow()
+        return self.rows[index] if 0 <= index < len(self.rows) else None
+
+    def refresh_buttons(self):
+        self.update_all_button.setEnabled(
+            any(r["action"] == "Update" for r in self.rows))
+        if self.third_party:
+            self.remove_button.setEnabled(self.selected() is not None)
+
+    # ------------------------------------------------------------- actions
+
+    def check(self, *_args):
+        owner = self.owner
+        entries = self.entries()
+        if owner.busy or not entries:
+            self.rows = [] if not entries else self.rows
+            self.fill_table()
+            return
+        owner.set_busy(True, len(entries))
+        try:
+            token = owner.get_token()
+            feed = {}
+            if not self.third_party and not token:
+                try:
+                    feed = core.load_feed()
+                except core.ManagerError as e:
+                    owner.log(f"WARNING - plugins.xml: {e} Versions may be out of date.")
+            rows = []
+            for entry in entries:
+                row = core.check_plugin(entry, feed, token)
+                rows.append(row)
+                owner.step(row["name"], True, "")
+            self.rows = rows
+            self.compare_all()
+            updates = sum(r["action"] == "Update" for r in rows)
+            label = "other GitHub plugins" if self.third_party else "QCivilTools plugins"
+            owner.log(f"Checked {len(rows)} {label}, {updates} update(s) available.")
+            if not self.third_party:
+                for name, folder, by in core.find_duplicates(rows):
+                    what = ("is also installed" if name == by
+                            else f"is replaced by {by}, and is still installed")
+                    owner.log(f"WARNING - {name} {what} in folder '{folder}'. Uninstall "
+                              "that copy in Plugins > Manage and Install Plugins.")
+        finally:
+            owner.set_busy(False)
+
+    def update_all(self):
+        # The manager goes last: its own update needs a restart.
+        rows = [r for r in self.rows if r["action"] == "Update"]
+        self.run_installs(sorted(rows, key=lambda r: r["folder"] == core.SELF_FOLDER))
+
+    def run_installs(self, rows):
+        owner = self.owner
+        if owner.busy or not rows:
+            return
+        notes = [f"{r['name']}: {r['entry']['update_note']}" for r in rows
+                 if r["installed"] and r["entry"].get("update_note")]
+        if self.third_party and any(r["installed"] is None for r in rows):
+            notes.append("This plugin is not from QCivilTools and has not been checked "
+                         "by it. Install it only if you trust its author.")
+        if notes and QMessageBox.question(
+                owner, TITLE, "\n\n".join(notes) + "\n\nContinue?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+        ) != QMessageBox.StandardButton.Yes:
+            return
+        owner.set_busy(True, len(rows))
+        try:
+            token = owner.get_token()
+            for row in rows:
+                try:
+                    message, ok = core.install(row, token), True
+                except (core.ManagerError, OSError) as e:
+                    message, ok = str(e), False
+                # No second GitHub check: only the installed version changed.
+                row["folder"] = row["folder"] or core.QgsSettings().value(
+                    f"{core.SETTINGS}folders/{row['entry']['owner']}_"
+                    f"{row['entry']['repo']}", "")
+                row["installed"] = core.installed_version(row["folder"])
+                if row["installed"] == row["latest"]:
+                    row["status"], row["action"] = "Up to date", "Reinstall"
+                owner.step(row["name"], ok, message)
+        finally:
+            owner.set_busy(False)
+        # Later, because this runs from a button inside the table.
+        QTimer.singleShot(0, self.fill_table)
+
+    def add_repo(self):
+        text, ok = QInputDialog.getText(
+            self.owner, "Add repo", "GitHub repo (owner/repo or link):")
+        if ok and text.strip():
+            try:
+                core.add_user_repo(text)
+            except core.ManagerError as e:
+                QMessageBox.warning(self.owner, "Add repo", str(e))
+                return
+            self.check()
+
+    def remove_repo(self):
+        row = self.selected()
+        if row:
+            core.remove_user_repo(row["entry"])
+            self.rows.remove(row)
+            self.fill_table()
 
 
 class PluginManagerDialog(QDialog):
     def __init__(self, iface, parent=None):
         super().__init__(parent)
         self.iface = iface
-        self.rows = []
         self.token = None
         self.busy = False
-        self.setWindowTitle("QCT Plugin Manager")
-        self.resize(1080, 640)
-        self.setMinimumSize(720, 420)
+        self.setWindowTitle(TITLE)
+        self.resize(1180, 660)
+        self.setMinimumSize(760, 440)
         self._build_ui()
         self._center_on_main_window()
-        QTimer.singleShot(0, self.check)
+        QTimer.singleShot(0, self.check_all)
 
     def _center_on_main_window(self):
         main_window = self.iface.mainWindow()
@@ -83,37 +319,13 @@ class PluginManagerDialog(QDialog):
             frame.moveCenter(main_window.frameGeometry().center())
             self.move(frame.topLeft())
 
-    # ------------------------------------------------------------------ UI
-
     def _build_ui(self):
-        self.table = QTableWidget(0, len(COLUMNS))
-        self.table.setHorizontalHeaderLabels(COLUMNS)
-        self.table.verticalHeader().hide()
-        self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
-        self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        self.table.setWordWrap(True)
-        header = self.table.horizontalHeader()
-        for column in range(len(COLUMNS)):
-            header.setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
-        header.setSectionResizeMode(3, QHeaderView.ResizeMode.Stretch)
-        self.table.itemSelectionChanged.connect(self._selection_changed)
-
-        self.check_button = self._button("Check for updates", self.check)
-        self.update_all_button = self._button("Update all", self.update_all)
-        self.tests_box = QCheckBox("Include test builds")
-        self.tests_box.toggled.connect(self._compare_all)
-        self.add_button = self._button("Add repo...", self.add_repo)
-        self.remove_button = self._button("Remove repo", self.remove_repo)
-        self.token_button = self._button("GitHub token...", self.set_token)
-
-        plugins = QGroupBox("Plugins")
-        layout = QVBoxLayout(plugins)
-        layout.addWidget(self.table)
-        layout.addLayout(self._bar(self.check_button, self.update_all_button,
-                                   self.tests_box))
-        layout.addLayout(self._bar(self.add_button, self.remove_button,
-                                   self.token_button))
+        self.qct_page = PluginPage(self, third_party=False)
+        self.other_page = PluginPage(self, third_party=True)
+        self.pages = QTabWidget()
+        self.pages.addTab(self.qct_page, "QCivilTools")
+        self.pages.addTab(self.other_page, "Other GitHub plugins")
+        self.pages.currentChanged.connect(self.selection_changed)
 
         self.progress = QProgressBar()
         self.log_view = QPlainTextEdit()
@@ -127,7 +339,7 @@ class PluginManagerDialog(QDialog):
         left = QWidget()
         layout = QVBoxLayout(left)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(plugins, 1)
+        layout.addWidget(self.pages, 1)
         layout.addWidget(status)
 
         self.notes_view = QPlainTextEdit()
@@ -135,7 +347,8 @@ class PluginManagerDialog(QDialog):
         self.notes_view.setPlaceholderText("Select a plugin to see its release notes.")
         help_view = QTextBrowser()
         own = core.installed_version(core.SELF_FOLDER)
-        help_view.setHtml(HELP_HTML.replace("__VERSION__", core.version_text(own))
+        help_view.setOpenExternalLinks(True)
+        help_view.setHtml(fill_author(HELP_HTML).replace("__VERSION__", core.version_text(own))
                           .replace("__BACKUP__", core.backup_dir()))
         tabs = QTabWidget()
         tabs.addTab(self.notes_view, "Release notes")
@@ -144,173 +357,54 @@ class PluginManagerDialog(QDialog):
         splitter = QSplitter(Qt.Orientation.Horizontal)
         splitter.addWidget(left)
         splitter.addWidget(tabs)
-        splitter.setSizes([740, 340])
+        splitter.setSizes([840, 340])
         splitter.setChildrenCollapsible(False)
         QVBoxLayout(self).addWidget(splitter)
-        self._selection_changed()
+        self.selection_changed()
 
-    def _button(self, text, slot):
-        button = QPushButton(text)
-        button.setAutoDefault(False)
-        button.clicked.connect(lambda _checked=False: slot())
-        return button
+    # -------------------------------------------------------------- shared
 
-    @staticmethod
-    def _bar(*widgets):
-        bar = QHBoxLayout()
-        for widget in widgets:
-            bar.addWidget(widget)
-        bar.addStretch()
-        return bar
+    def current_page(self):
+        return self.pages.currentWidget()
 
-    def _compare_all(self, *_args):
-        for row in self.rows:
-            core.compare(row, self.tests_box.isChecked())
-        self._fill_table()
-
-    def _fill_table(self):
-        selected = self.table.currentRow()
-        self.table.setRowCount(0)
-        self.table.setRowCount(len(self.rows))
-        for index, row in enumerate(self.rows):
-            latest = core.version_text(row["latest"])
-            if row["build"] and row["build"]["test"]:
-                latest += " (test)"
-            values = [row["name"], core.version_text(row["installed"]) or "-",
-                      latest or "-", row["status"]]
-            for column, value in enumerate(values):
-                item = QTableWidgetItem(value)
-                item.setToolTip(value)
-                if row["action"] == "Update":
-                    font = item.font()
-                    font.setBold(True)
-                    item.setFont(font)
-                self.table.setItem(index, column, item)
-            if row["action"]:
-                self.table.setCellWidget(index, 4, self._button(
-                    row["action"], lambda r=row: self.run_installs([r])))
-        self.table.resizeRowsToContents()
-        if 0 <= selected < len(self.rows):
-            self.table.selectRow(selected)
-        self._selection_changed()
-
-    def _selected(self):
-        index = self.table.currentRow()
-        return self.rows[index] if 0 <= index < len(self.rows) else None
-
-    def _selection_changed(self):
-        row = self._selected()
+    def selection_changed(self, *_args):
+        page = self.current_page()
+        row = page.selected() if page else None
         self.notes_view.setPlainText(
             (row["notes"] or "No release notes found.") if row else "")
-        self.remove_button.setEnabled(bool(row and row["entry"].get("user")))
-        self.update_all_button.setEnabled(
-            any(r["action"] == "Update" for r in self.rows))
+        for each in (self.qct_page, self.other_page):
+            if not self.busy:
+                each.refresh_buttons()
 
     def log(self, text):
         self.log_view.appendPlainText(text)
 
-    def _set_busy(self, busy, steps=1):
+    def get_token(self):
+        if self.token is None:
+            self.token = core.load_token()
+        return self.token
+
+    def set_busy(self, busy, steps=1):
         self.busy = busy
-        for widget in (self.table, self.check_button, self.update_all_button,
-                       self.tests_box, self.add_button, self.remove_button,
-                       self.token_button):
-            widget.setEnabled(not busy)
+        for page in (self.qct_page, self.other_page):
+            for widget in page.controls:
+                widget.setEnabled(not busy)
         if busy:
             self.progress.setRange(0, steps)
             self.progress.setValue(0)
         else:
-            self._selection_changed()
+            self.selection_changed()
 
-    def _step(self, item_id, ok, message):
+    def step(self, item_id, ok, message):
         """progress_callback(item_id, ok, message)"""
         self.progress.setValue(self.progress.value() + 1)
         if message:
             self.log(f"{'' if ok else 'FAILED - '}{item_id}: {message}")
         QApplication.processEvents()
 
-    # ------------------------------------------------------------- actions
-
-    def check(self, *_args):
-        if self.busy:
-            return
-        entries = core.load_library()
-        self._set_busy(True, len(entries))
-        try:
-            if self.token is None:
-                self.token = core.load_token()
-            rows = []
-            feed = {}
-            if not self.token:
-                try:
-                    feed = core.load_feed()
-                except core.ManagerError as e:
-                    self.log(f"WARNING - plugins.xml: {e} Versions may be out of date.")
-            for entry in entries:
-                row = core.check_plugin(entry, feed, self.token)
-                rows.append(row)
-                self._step(row["name"], True, "")
-            self.rows = rows
-            self._compare_all()
-            updates = sum(r["action"] == "Update" for r in rows)
-            self.log(f"Checked {len(rows)} repos, {updates} update(s) available.")
-            for name, folder in core.find_duplicates(rows):
-                self.log(f"WARNING - {name} is also installed in folder '{folder}'. "
-                         "Uninstall that copy in Plugins > Manage and Install Plugins.")
-        finally:
-            self._set_busy(False)
-
-    def update_all(self):
-        # The manager goes last: its own update needs a restart.
-        rows = [r for r in self.rows if r["action"] == "Update"]
-        self.run_installs(sorted(rows, key=lambda r: r["folder"] == core.SELF_FOLDER))
-
-    def run_installs(self, rows):
-        if self.busy or not rows:
-            return
-        notes = [f"{r['name']}: {r['entry']['update_note']}" for r in rows
-                 if r["installed"] and r["entry"].get("update_note")]
-        if notes and QMessageBox.question(
-                self, "QCT Plugin Manager", "\n\n".join(notes) + "\n\nContinue?",
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-        ) != QMessageBox.StandardButton.Yes:
-            return
-        self._set_busy(True, len(rows))
-        try:
-            for row in rows:
-                try:
-                    message, ok = core.install(row, self.token), True
-                except (core.ManagerError, OSError) as e:
-                    message, ok = str(e), False
-                # No second GitHub check: only the installed version changed.
-                row["folder"] = row["folder"] or core.QgsSettings().value(
-                    f"{core.SETTINGS}folders/{row['entry']['owner']}_"
-                    f"{row['entry']['repo']}", "")
-                row["installed"] = core.installed_version(row["folder"])
-                if row["installed"] == row["latest"]:
-                    row["status"], row["action"] = "Up to date", "Reinstall"
-                self._step(row["name"], ok, message)
-        finally:
-            self._set_busy(False)
-        # Later, because this runs from a button inside the table.
-        QTimer.singleShot(0, self._fill_table)
-
-    def add_repo(self):
-        text, ok = QInputDialog.getText(
-            self, "Add repo", "GitHub repo (owner/repo or link):")
-        if ok and text.strip():
-            try:
-                core.add_user_repo(text)
-            except core.ManagerError as e:
-                QMessageBox.warning(self, "Add repo", str(e))
-                return
-            self.check()
-
-    def remove_repo(self):
-        row = self._selected()
-        if row and row["entry"].get("user"):
-            core.remove_user_repo(row["entry"])
-            self.rows.remove(row)
-            self._fill_table()
+    def check_all(self):
+        self.qct_page.check()
+        self.other_page.check()
 
     def set_token(self):
         text, ok = QInputDialog.getText(
@@ -323,7 +417,7 @@ class PluginManagerDialog(QDialog):
                 QMessageBox.warning(self, "GitHub token", str(e))
                 return
             self.token = text.strip()
-            self.check()
+            self.check_all()
 
     def closeEvent(self, event):
         if self.busy:

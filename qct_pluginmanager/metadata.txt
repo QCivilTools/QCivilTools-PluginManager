@@ -1,27 +1,43 @@
 [general]
-name=QCT Plugin Manager
+name=QCivilTools Plugin Manager
 qgisMinimumVersion=3.16
 qgisMaximumVersion=4.99.0
-description=Install and update QCivilTools plugins from GitHub in one window. Part of the QCivilTools suite.
-version=1.0.2
+description=Install and update the QCivilTools (QCT) suite of civil engineering plugins, and other plugins from GitHub, in one window.
+version=1.0.6
 author=Dat Vu
 email=datmast@gmail.com
 homepage=https://github.com/QCivilTools/QCivilTools-PluginManager
 tracker=https://github.com/QCivilTools/QCivilTools-PluginManager/issues
 repository=https://github.com/QCivilTools/QCivilTools-PluginManager
 
-about=Registers under QCivilTools > Plugin Manager. Lists every
-    QCivilTools plugin with its installed and latest GitHub version,
-    and an Install, Update or Reinstall button. The latest version is
-    the highest one in the QCivilTools plugins.xml or the source code;
-    added repos are searched for GitHub Releases and ZIP files. Update all, release notes, optional test
-    builds, and extra repos added by the user. Downloads are HTTPS from
+about=Registers under QCivilTools > QCivilTools Plugin Manager.
+    QCivilTools (QCT) is a free suite of QGIS plugins for civil and
+    hydraulic engineering design, made by Dat Vu from everyday civil
+    design work: road design, surfaces, HEC-RAS, watersheds, elevation
+    and imagery import, raster and vector tools, and DXF export. The QCivilTools tab lists every QCT plugin with what it
+    does, its installed and latest GitHub version, and an Install, Update
+    or Reinstall button. A second tab manages plugins from any other
+    GitHub repo the user adds, kept separate from QCT. Update all, release
+    notes and optional test builds on both tabs. Downloads are HTTPS from
     GitHub only and are checked before anything changes. Plugins reload
-    without a QGIS restart, the previous copy is kept as a backup, and
-    a version that fails to start is rolled back. An optional GitHub
-    token for private repos is stored encrypted by QGIS.
+    without a QGIS restart, the previous copy is kept as a backup, and a
+    version that fails to start is rolled back. An optional GitHub token
+    for private repos is stored encrypted by QGIS.
 
-changelog=1.0.2 - Fixed plugins failing to start after install or update on
+changelog=1.0.6 - Introduction no longer limited to New Zealand; shows the author
+    and contact email from metadata.txt, also in Help.
+    1.0.5 - Fixed the SSL certificate error on codeload.github.com: when
+    plugins.xml is behind, the plugin's ZIP is now taken from its repo
+    instead of GitHub's source-code download. Clearer message for
+    certificate errors.
+    1.0.4 - Renamed QCivilTools Plugin Manager. Added an introduction to the
+    suite and a "What it does" column. Added QCT Surface Designer; QCT
+    Road Design Suite replaces Road Corridor. Other GitHub repos moved to
+    their own tab, where only pre-releases count as test builds.
+    1.0.3 - Fixed plugins reported as "failed to start", and updates
+    rolled back, when another plugin such as QPIP takes over plugin
+    loading.
+    1.0.2 - Fixed plugins failing to start after install or update on
     Windows (folder permissions and leftover Python modules). The log now
     shows the actual error.
     1.0.1 - Fixed "GitHub hourly limit reached": QCT plugins are now
@@ -29,7 +45,7 @@ changelog=1.0.2 - Fixed plugins failing to start after install or update on
     API. Ticking "Include test builds" no longer checks GitHub again.
     1.0.0 - Initial release. Install, update and reinstall QCT plugins from GitHub.
 
-tags=plugin manager,update,install,github,civil,qciviltools
+tags=qciviltools,qct,plugin manager,update,install,github,civil,qciviltools
 category=Plugins
 icon=icon.png
 experimental=False

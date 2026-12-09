@@ -1,7 +1,7 @@
 """
 core.py
 
-QCT Plugin Manager logic, no widgets: find the newest build of each
+QCivilTools Plugin Manager logic, no widgets: find the newest build of each
 plugin on GitHub, compare it with the installed metadata.txt, and
 install it safely (validate, stage, swap, reload, roll back).
 """
@@ -84,14 +84,19 @@ def is_compatible(metadata, qgis_int=None):
 
 # ----------------------------------------------------------- list of repos
 
-def load_library():
-    """Bundled plugins plus the repos the user added (kept in settings)."""
+def qct_library():
+    """The QCivilTools plugins, bundled with the manager."""
     with open(os.path.join(PLUGIN_DIR, LIBRARY_FILENAME), encoding="utf-8") as f:
-        entries = json.load(f)["plugins"]
+        return json.load(f)["plugins"]
+
+
+def third_party_library():
+    """Other GitHub repos the user added (kept in QGIS settings)."""
+    entries = []
     for item in user_repos():
         owner, repo = item.split("/")
         entries.append({"owner": owner, "repo": repo, "folder": "", "name": repo,
-                        "user": True})
+                        "purpose": "", "user": True})
     return entries
 
 
@@ -108,8 +113,9 @@ def add_user_repo(text):
     text = re.sub(r"(\.git)?/?$", "", text)
     if not re.fullmatch(r"[\w.-]+/[\w.-]+", text):
         raise ManagerError("Enter owner/repo or a https://github.com/ link.")
-    known = {f"{e['owner']}/{e['repo']}".lower() for e in load_library()}
-    if text.lower() in known:
+    if text.lower().startswith("qciviltools/"):
+        raise ManagerError("QCivilTools plugins are listed in the QCivilTools tab.")
+    if text.lower() in {r.lower() for r in user_repos()}:
         raise ManagerError(f"{text} is already in the list.")
     QgsSettings().setValue(SETTINGS + "repos", json.dumps(user_repos() + [text]))
 
@@ -165,6 +171,11 @@ def _send(url, headers):
     body = bytes(reply.readAll())
     reply.deleteLater()
     if status is None or (failed and int(status) < 300):
+        if "ssl" in error.lower() or "certificate" in error.lower():
+            host = urlparse(url).hostname
+            raise ManagerError(f"Your PC does not trust the security certificate of {host}"
+                               f" ({error}). Open https://{host} once in Edge or Chrome, "
+                               "then try again.")
         raise ManagerError(f"Network error: {error}")
     return int(status), received, body
 
@@ -268,9 +279,35 @@ def feed_builds(entry, feed):
     except NotFound:
         if not builds:
             raise
-    builds += _source_build(entry, metadata, None)
+    source = _source_build(entry, metadata, None)
+    builds += source + _repo_zips_if_behind(entry, builds, source)
     builds.sort(key=lambda b: (b["version"], b["rank"]), reverse=True)
     return builds, metadata
+
+
+def _repo_zips_if_behind(entry, builds, source):
+    """ZIPs stored in the repo, when plugins.xml has not caught up yet.
+
+    Uses one GitHub API request, only in that case. These ZIPs download
+    from raw.githubusercontent.com, like plugins.xml; the source-code ZIP
+    comes from codeload.github.com, which some PCs do not trust.
+    """
+    if not source or any(b["version"] >= source[0]["version"] for b in builds):
+        return []
+    base = f"{API}/repos/{entry['owner']}/{entry['repo']}"
+    try:
+        tree = fetch_json(f"{base}/git/trees/HEAD?recursive=1")
+    except ManagerError:
+        return []
+    found = []
+    for item in tree.get("tree", []):
+        match = ZIP_VERSION.search(item.get("path", ""))
+        if item.get("type") == "blob" and match:
+            version = tuple(int(n) for n in match.groups())
+            found.append({"version": version, "rank": 2, "source": "ZIP in repo",
+                          "test": is_test_build(version), "notes": "",
+                          "url": _file_url(entry, item["path"], None)})
+    return found
 
 
 def _release_builds(entry, releases, token):
@@ -288,6 +325,7 @@ def _release_builds(entry, releases, token):
             builds.append({
                 "version": version, "rank": 3, "source": "release",
                 "test": is_test_build(version) or bool(release.get("prerelease")),
+                "prerelease": bool(release.get("prerelease")),
                 "url": asset["url"] if token else asset["browser_download_url"],
                 "notes": release.get("body") or ""})
     return builds
@@ -350,6 +388,13 @@ def check_plugin(entry, feed, token=None):
         # Published before the A.B.0 rule, so not a test build.
         if version_text(build["version"]) == entry.get("released"):
             build["test"] = False
+    if entry.get("user"):
+        # The A.B.C test-build rule is QCT's own. For other authors only a
+        # GitHub pre-release or experimental=True counts as a test build.
+        flag = row["metadata"].get("experimental", "").strip().lower()
+        for build in row["builds"]:
+            build["test"] = build.get("prerelease", False) or (
+                build["rank"] == 1 and flag in ("true", "yes", "1"))
     metadata = row["metadata"]
     if entry.get("user") and metadata:
         row["name"] = metadata.get("name", row["name"])
@@ -429,15 +474,22 @@ def installed_version(folder):
 
 
 def find_duplicates(rows):
-    """Same plugin name in another folder (old builds had versioned folders)."""
-    wanted = {r["name"]: r["folder"] for r in rows if r["folder"]}
+    """Copies to remove: the same plugin in another folder (old builds had
+    versioned folders), or an old plugin that a QCT plugin replaces.
+    Returns (installed name, folder, name of the plugin that supersedes it)."""
+    wanted = {}
+    for row in rows:
+        if row["folder"]:
+            wanted[row["name"]] = (row["folder"], row["name"])
+            for old in row["entry"].get("replaces", []):
+                wanted[old] = ("", row["name"])
     found = []
     if not os.path.isdir(plugins_dir()):
         return found
     for folder in sorted(os.listdir(plugins_dir())):
         name = (read_installed(folder) or {}).get("name")
-        if name in wanted and folder.lower() != wanted[name].lower():
-            found.append((name, folder))
+        if name in wanted and folder.lower() != wanted[name][0].lower():
+            found.append((name, folder, wanted[name][1]))
     return found
 
 
@@ -465,7 +517,9 @@ def _unpack(zip_path, target, folder):
                 raise ManagerError(
                     f"ZIP does not contain the plugin folder {folder or ''}".strip() + ".")
             root = chosen[0]
-            folder = folder or root.split("/")[-2]
+            # A source ZIP's top folder is "<repo>-main"; drop the suffix.
+            folder = folder or re.sub(r"-(HEAD|main|master|[0-9a-f]{7,40})$", "",
+                                      root.split("/")[-2])
             if not re.fullmatch(r"\w[\w.-]*", folder):
                 raise ManagerError(f"Bad plugin folder name: {folder}")
             base = os.path.realpath(os.path.join(target, folder))
@@ -496,7 +550,12 @@ def _forget_modules(folder):
 
 
 def _start(folder):
-    """Load and start a plugin. Returns "" or the reason it failed."""
+    """Load and start a plugin. Returns "" or the reason it failed.
+
+    Only the outcome counts, not what the QGIS functions return: plugins
+    such as QPIP replace loadPlugin with one that also starts the plugin,
+    and startPlugin then returns False for "already running".
+    """
     reasons = []
     show = qgis.utils.showException
 
@@ -511,12 +570,19 @@ def _start(folder):
     qgis.utils.updateAvailablePlugins()
     qgis.utils.showException = record
     try:
-        if qgis.utils.loadPlugin(folder) and qgis.utils.startPlugin(folder):
-            return ""
+        loaded = qgis.utils.loadPlugin(folder)
+        started = None
+        if folder not in qgis.utils.active_plugins and not reasons:
+            started = qgis.utils.startPlugin(folder)
     finally:
         qgis.utils.showException = show
+    if folder in qgis.utils.active_plugins:
+        return ""
+    detail = (f"QGIS gave no reason (load={loaded}, start={started}, "
+              f"imported={folder in sys.modules}, "
+              f"loader={getattr(qgis.utils.loadPlugin, '__module__', '?')})")
     _forget_modules(folder)
-    return reasons[-1] if reasons else "QGIS gave no reason"
+    return reasons[-1] if reasons else detail
 
 
 def _swap(staged, target, backup):
@@ -577,8 +643,10 @@ def _install_staged(staged, folder, entry, build):
 
     is_self = folder == SELF_FOLDER
     was_active = folder in qgis.utils.active_plugins
-    if was_active and not is_self and not qgis.utils.unloadPlugin(folder):
-        raise ManagerError("QGIS could not unload the plugin. Nothing was changed.")
+    if was_active and not is_self:
+        qgis.utils.unloadPlugin(folder)
+        if folder in qgis.utils.active_plugins:
+            raise ManagerError("QGIS could not unload the plugin. Nothing was changed.")
     backup = os.path.join(backup_dir(), folder)
     try:
         had_old = _swap(staged, target, backup)

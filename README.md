@@ -1,5 +1,9 @@
 # QCivilTools Plugin Manager and plugin repository
 
+QCivilTools (QCT) is a free suite of QGIS plugins for civil and hydraulic
+engineering design, made by Dat Vu (datmast@gmail.com) from everyday civil
+design work.
+
 Two ways to install and update QCivilTools plugins in QGIS.
 
 ## Option 1: QGIS plugin repository
@@ -13,10 +17,10 @@ paste this URL:
 after a release: **Actions > Rebuild plugins.xml > Run workflow**, or run
 `python tools/build_plugins_xml.py` and upload the result.
 
-## Option 2: QCT Plugin Manager
+## Option 2: QCivilTools Plugin Manager
 
 Install the newest `QCT-Plugin-Manager` ZIP with **Install from ZIP**, then open
-**QCivilTools > Plugin Manager**.
+**QCivilTools > QCivilTools Plugin Manager**.
 
 ## Releasing a plugin
 
