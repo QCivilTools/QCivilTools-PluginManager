@@ -24,6 +24,7 @@ import pathlib
 import re
 import subprocess  # nosec B404
 import tempfile
+import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
@@ -78,11 +79,21 @@ def list_repos():
     """Public, non-archived repos of the QCivilTools account."""
     if os.environ.get("QCT_REPO_LIST"):
         return [r.strip() for r in os.environ["QCT_REPO_LIST"].split(",") if r.strip()]
+    # QCivilTools may be an organisation or a personal account.
+    for kind, query in (("orgs", "type=public"), ("users", "type=owner")):
+        try:
+            return _list_repos(f"https://api.github.com/{kind}/{OWNER}/repos?{query}")
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+    raise OSError(f"no GitHub organisation or account called {OWNER}")
+
+
+def _list_repos(base):
     repos, page = [], 1
     while True:
-        url = (f"https://api.github.com/orgs/{OWNER}/repos"
-               f"?type=public&per_page=100&page={page}")
-        request = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json"})
+        request = urllib.request.Request(f"{base}&per_page=100&page={page}",
+                                         headers={"Accept": "application/vnd.github+json"})
         if os.environ.get("GITHUB_TOKEN"):
             request.add_header("Authorization", "Bearer " + os.environ["GITHUB_TOKEN"])
         with urllib.request.urlopen(request, timeout=30) as reply:  # nosec B310
