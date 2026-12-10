@@ -303,8 +303,8 @@ Requires h5py: install via OSGeo4W Setup (Advanced Install, search h5py) for eac
     <experimental>True</experimental>
     <deprecated>False</deprecated>
   </pyqgis_plugin>
-  <pyqgis_plugin name="QCT Surface Designer" version="1.0.3">
-    <version>1.0.3</version>
+  <pyqgis_plugin name="QCT Surface Designer" version="1.0.4">
+    <version>1.0.4</version>
     <description>Builds TIN surfaces with breaklines and boundaries, and measures cut and fill. Part of the QCivilTools suite.</description>
     <about>Registers under QCivilTools &gt; Surface Designer and opens as a dock panel. Surface tab: build TIN surfaces from points, 3D breaklines, contour lines, DEM rasters (every pixel, or within a set level error, with a check against the DEM) and existing TIN or mesh layers; levels from geometry or a field; breaklines become triangle edges; outer and hide boundaries from a layer or drawn on the map cut the triangles exactly; maximum triangle length; places where breakline levels disagree are reported in a layer; rebuild at any time; major and minor contours taken directly from the TIN. Earthworks tab: cut and fill volumes between any two surfaces or DEM layers, over the whole overlap, a polygon layer (all or selected features) or a boundary drawn on the map, with a depth range table (interval or number of ranges, colour ramp, area and volume per range) that styles the depth map, and a CSV summary. Export tab: GeoTIFF and TIN points CSV. Help with steps and method, and a Log of every message, are shown on the right of the panel. Surfaces are saved in a GeoPackage design file that the QGIS project remembers. Needs scipy, which the standard QGIS installers for Windows include.</about>
     <qgis_minimum_version>3.16</qgis_minimum_version>
@@ -316,12 +316,13 @@ Requires h5py: install via OSGeo4W Setup (Advanced Install, search h5py) for eac
     <author_email>datmast@gmail.com</author_email>
     <category>Vector</category>
     <tags>surface,tin,breakline,contours,earthworks,cut,fill,volume,dem,civil,new zealand</tags>
-    <changelog>1.0.3 - Earthworks depth ranges table: equal interval or number of ranges, colour ramp, editable ranges and colours, area and volume per range, depth map styled to match, saved with the project and in the CSV. Help moved to the right of the panel, with a Log tab beside it that lists every message with its time and can be cleared or saved. The latest message shows under the progress bar. New QCT logo.
+    <changelog>1.0.4 - The TIN is shown as a mesh layer coloured by level, at any size (before, the TIN layer was skipped above 300,000 triangles).
+1.0.3 - Earthworks depth ranges table: equal interval or number of ranges, colour ramp, editable ranges and colours, area and volume per range, depth map styled to match, saved with the project and in the CSV. Help moved to the right of the panel, with a Log tab beside it that lists every message with its time and can be cleared or saved. The latest message shows under the progress bar. New QCT logo.
 1.0.2 - Surface from an existing TIN layer. DEM surfaces now use every pixel, or a set maximum level error, and are checked against the DEM (before, pixels were skipped).
 1.0.1 - Help with steps and method on the left of the panel. Drawn boundaries stay visible on the map. Earthworks boundary from a layer, selected features or drawn.
 1.0.0 - Initial build. Surface, Earthworks and Export tabs.</changelog>
-    <file_name>qct_surface_designer.1.0.3.zip</file_name>
-    <download_url>https://raw.githubusercontent.com/QCivilTools/QCT-Surface-Designer/HEAD/QCT-Surface-Designer-1_0_3.zip</download_url>
+    <file_name>qct_surface_designer.1.0.4.zip</file_name>
+    <download_url>https://raw.githubusercontent.com/QCivilTools/QCT-Surface-Designer/HEAD/QCT-Surface-Designer-1_0_4.zip</download_url>
     <icon>https://raw.githubusercontent.com/QCivilTools/QCT-Surface-Designer/HEAD/qct_surface_designer/icon.png</icon>
     <experimental>True</experimental>
     <deprecated>False</deprecated>
