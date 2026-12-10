@@ -10,21 +10,18 @@ homepage=https://github.com/QCivilTools/QCivilTools-PluginManager
 tracker=https://github.com/QCivilTools/QCivilTools-PluginManager/issues
 repository=https://github.com/QCivilTools/QCivilTools-PluginManager
 
-about=Registers under QCivilTools > QCivilTools GitHub Plugin Manager.
-    Installs and updates QGIS plugins straight from GitHub repos, including
-    plugins that are not on the official QGIS plugin repository.
-    QCivilTools (QCT) is a free suite of QGIS plugins for civil and
-    hydraulic engineering design, made by Dat Vu from everyday civil
-    design work: road design, surfaces, HEC-RAS, watersheds, elevation
-    and imagery import, raster and vector tools, and DXF export. The
-    QCivilTools tab lists every QCT plugin with what it does, its
-    installed and newest version, and an Install, Update or Reinstall
-    button. A second tab manages plugins from any other GitHub repo the
-    user adds. Update all and release notes on both tabs. Downloads are
-    HTTPS from GitHub only and are checked before anything changes.
-    Plugins reload without a QGIS restart, the previous copy is kept as
-    a backup, and a version that fails to start is rolled back. An
-    optional GitHub token for private repos is stored encrypted by QGIS.
+about=Install and update QGIS plugins straight from GitHub, including
+    plugins that are not on the official QGIS plugin list. Paste a GitHub
+    link, click Install, and keep every plugin up to date with one click.
+    It also gives you the full QCivilTools suite in one place: free tools
+    for civil and hydraulic engineering design, made from everyday design
+    work, covering road design, TIN surfaces, HEC-RAS, watersheds,
+    elevation and imagery import, raster and vector tools, and DXF export.
+    Safe by design: every download is checked before anything changes,
+    the previous version is kept as a backup, and a new version that fails
+    to start is put back automatically. No QGIS restart needed, and private
+    repos work too. Open it from QCivilTools > QCivilTools GitHub Plugin
+    Manager.
 
 changelog=1.1.0 - First release. Install and update QCivilTools plugins and any
     QGIS plugin from GitHub in one window, with backups and automatic
@@ -65,7 +62,7 @@ changelog=1.1.0 - First release. Install and update QCivilTools plugins and any
     API. Ticking "Include test builds" no longer checks GitHub again.
     1.0.0 - Initial release. Install, update and reinstall QCT plugins from GitHub.
 
-tags=qciviltools,qct,plugin manager,github plugins,update,install,github,civil,qciviltools
+tags=github,plugin manager,plugin installer,install,update,updater,repository,releases,zip,private repository,developer tools,qciviltools,qct,civil engineering,hydraulics,hec-ras,road design,dxf,watershed
 category=Plugins
 icon=icon.png
 experimental=False
