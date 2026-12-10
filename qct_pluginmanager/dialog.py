@@ -13,7 +13,6 @@ from qgis.PyQt.QtCore import Qt, QTimer
 from qgis.PyQt.QtWidgets import (
     QAbstractItemView,
     QApplication,
-    QCheckBox,
     QDialog,
     QGroupBox,
     QHBoxLayout,
@@ -60,14 +59,16 @@ checked by it: only add repos you trust. See <b>Help</b> for details.
 
 HELP_HTML = """
 <h3>QCivilTools GitHub Plugin Manager __VERSION__</h3>
-<p>Installs and updates plugins straight from GitHub, without
+<p>Installs and updates QGIS plugins straight from GitHub, without
 restarting QGIS.</p>
 <h4>QCivilTools tab</h4>
-<p>Versions come from <code>plugins.xml</code> (rebuilt from the ZIPs in
-the QCivilTools repos) or the repo's source code. This has no hourly
-limit. GitHub can take about 5 minutes to show a new upload.</p>
-<p>A version ending above 0 (1.1.<b>1</b>) is a test build. Test builds
-are hidden unless <b>Include test builds</b> is ticked.</p>
+<p>Lists every QCivilTools plugin with the version you have and the
+newest version available. Click <b>Install</b>, <b>Update</b> or
+<b>Reinstall</b> on a row, or <b>Update all</b>.</p>
+<p>A version marked <b>(test)</b> is a preview that is still being
+tested. You can install it like any other version.</p>
+<p>A new release can take a few minutes to appear after it is
+published.</p>
 <h4>Add a plugin from GitHub</h4>
 <ol>
 <li>Open the <b>Other GitHub plugins</b> tab.</li>
@@ -75,7 +76,7 @@ are hidden unless <b>Include test builds</b> is ticked.</p>
 <code>https://github.com/owner/repo</code> or just
 <code>owner/repo</code>. Copy it from the browser's address bar on
 the repo's GitHub page.</li>
-<li>The plugin appears in the list with its latest version. Click
+<li>The plugin appears in the list with its newest version. Click
 <b>Install</b>.</li>
 <li>Later, click <b>Check for updates</b>; an <b>Update</b> button
 appears when a newer version is out. <b>Update all</b> updates every
@@ -84,38 +85,27 @@ plugin on the tab.</li>
 This does not uninstall the plugin; use
 <b>Plugins &gt; Manage and Install Plugins</b> for that.</li>
 </ol>
-<p><b>Which repos work:</b> any GitHub repo that holds a QGIS plugin,
-meaning a folder with <code>metadata.txt</code> and
-<code>__init__.py</code>, or a plugin ZIP. The plugin does not need to
-be on plugins.qgis.org, and the author does not need to do anything
-special.</p>
-<p><b>Where the version comes from:</b> the highest version found in
-the repo's GitHub Releases (a ZIP attached to a release), in ZIP files
-stored in the repo with the version in their name, or in the source
-code's <code>metadata.txt</code>.</p>
-<p><b>Test builds:</b> a GitHub pre-release, or a plugin marked
-experimental, is hidden unless <b>Include test builds</b> is ticked.</p>
+<p><b>Which repos work:</b> any GitHub repo that holds a QGIS plugin.
+The plugin does not need to be on the official QGIS plugin
+repository.</p>
 <p><b>Private repos:</b> click <b>GitHub token...</b> and enter a
 read-only token from your GitHub account (Settings &gt; Developer
 settings &gt; Fine-grained tokens, Contents: read).</p>
-<p><b>Limits:</b> without a token, GitHub allows 60 requests an hour,
-and each added repo uses 2 per check. If you see "GitHub hourly limit
-reached", wait up to an hour or set a token.</p>
+<p><b>"GitHub hourly limit reached":</b> GitHub limits how often it can
+be checked. Wait up to an hour, or set a GitHub token.</p>
 <p><b>Safety:</b> a plugin runs with the same rights as QGIS. Only add
 repos from authors you trust. The download is checked, and the old
 version kept as a backup, but the code itself is not reviewed.</p>
 <h4>Install, Update, Reinstall</h4>
 <p>The download is checked before anything changes. The plugin is then
-swapped and reloaded; its open window closes. If a new version fails
-to start, the old one is put back. The manager itself needs a QGIS
+replaced and reloaded; its open window closes. If a new version fails
+to start, the old one is put back. This manager itself needs a QGIS
 restart after its own update.</p>
 <h4>Backups</h4>
 <p>The previous copy of each plugin is kept in:<br><code>__BACKUP__</code></p>
 <h4>GitHub token</h4>
-<p>Not needed for QCivilTools plugins. It is for private repos, or if
-you reach GitHub's limit of 60 requests an hour. It is stored encrypted
-by QGIS, which asks for your master password. Use a fine-grained,
-read-only token (Contents: read). Enter nothing to clear it.</p>
+<p>Not needed for QCivilTools plugins. It is stored encrypted by QGIS,
+which asks for your master password. Enter nothing to clear it.</p>
 """
 
 
@@ -215,16 +205,12 @@ class PluginPage(QWidget):
 
         self.check_button = _button("Check for updates", self.check)
         self.update_all_button = _button("Update all", self.update_all)
-        self.tests_box = QCheckBox("Include test builds")
-        self.tests_box.toggled.connect(self.compare_all)
-        self.controls = [self.table, self.check_button, self.update_all_button,
-                         self.tests_box]
+        self.controls = [self.table, self.check_button, self.update_all_button]
 
         layout = QVBoxLayout(self)
         layout.addWidget(intro)
         layout.addWidget(self.table, 1)
-        layout.addLayout(_bar(self.check_button, self.update_all_button,
-                              self.tests_box))
+        layout.addLayout(_bar(self.check_button, self.update_all_button))
         if third_party:
             self.add_button = _button("Add repo...", self.add_repo)
             self.remove_button = _button("Remove repo", self.remove_repo)
@@ -240,7 +226,7 @@ class PluginPage(QWidget):
 
     def compare_all(self, *_args):
         for row in self.rows:
-            core.compare(row, self.tests_box.isChecked())
+            core.compare(row, include_tests=True)
         self.fill_table()
 
     def fill_table(self):
@@ -249,7 +235,8 @@ class PluginPage(QWidget):
         self.table.setRowCount(len(self.rows))
         for index, row in enumerate(self.rows):
             latest = core.version_text(row["latest"])
-            if row["build"] and row["build"]["test"]:
+            # Test-build marks are for QCivilTools plugins only.
+            if row["build"] and row["build"]["test"] and not self.third_party:
                 latest += " (test)"
             entry = row["entry"]
             second = (f"{entry['owner']}/{entry['repo']}" if self.third_party
@@ -299,7 +286,8 @@ class PluginPage(QWidget):
                 try:
                     feed = core.load_feed()
                 except core.ManagerError as e:
-                    owner.log(f"WARNING - plugins.xml: {e} Versions may be out of date.")
+                    owner.log(f"WARNING - could not read the QCivilTools plugin list: {e} "
+                              "Versions may be out of date.")
             rows = []
             for entry in entries:
                 row = core.check_plugin(entry, feed, token)
