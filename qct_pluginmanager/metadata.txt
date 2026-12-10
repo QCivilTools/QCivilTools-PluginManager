@@ -3,7 +3,7 @@ name=QCivilTools GitHub Plugin Manager
 qgisMinimumVersion=3.16
 qgisMaximumVersion=4.99.0
 description=Install and update QGIS plugins straight from GitHub, including ones not on the official QGIS plugin list, plus the full QCivilTools (QCT) civil engineering suite.
-version=1.1.0
+version=1.1.1
 author=Dat Vu
 email=datmast@gmail.com
 homepage=https://github.com/QCivilTools/QCivilTools-PluginManager
@@ -23,7 +23,9 @@ about=Install and update QGIS plugins straight from GitHub, including
     repos work too. Open it from QCivilTools > QCivilTools GitHub Plugin
     Manager.
 
-changelog=1.1.0 - First release. Install and update QCivilTools plugins and any
+changelog=1.1.1 - Finds new QCivilTools plugins on GitHub and asks whether to add
+    them to the list.
+    1.1.0 - First release. Install and update QCivilTools plugins and any
     QGIS plugin from GitHub in one window, with backups and automatic
     roll-back if a new version fails to start.
     1.0.12 - Always shows the newest version; removed the "Include test

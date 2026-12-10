@@ -69,6 +69,10 @@ newest version available. Click <b>Install</b>, <b>Update</b> or
 tested. You can install it like any other version.</p>
 <p>A new release can take a few minutes to appear after it is
 published.</p>
+<p>When a new QCivilTools plugin is published, the manager asks if you
+want to add it to the list. If you chose <b>No</b> and change your mind,
+use <b>Add repo...</b> on the Other GitHub plugins tab with the plugin's
+GitHub address; it is then added to the QCivilTools tab.</p>
 <h4>Add a plugin from GitHub</h4>
 <ol>
 <li>Open the <b>Other GitHub plugins</b> tab.</li>
@@ -306,6 +310,9 @@ class PluginPage(QWidget):
                               "that copy in Plugins > Manage and Install Plugins.")
         finally:
             owner.set_busy(False)
+        if not self.third_party:
+            # After the window has updated, so the question appears over it.
+            QTimer.singleShot(0, owner.offer_new_plugins)
 
     def update_all(self):
         # The manager goes last: its own update needs a restart.
@@ -352,9 +359,13 @@ class PluginPage(QWidget):
             self.owner, "Add repo", "GitHub repo (owner/repo or link):")
         if ok and text.strip():
             try:
-                core.add_user_repo(text)
+                where = core.add_user_repo(text)
             except core.ManagerError as e:
                 QMessageBox.warning(self.owner, "Add repo", str(e))
+                return
+            if where == "qct":
+                self.owner.log("Added to the QCivilTools tab.")
+                self.owner.qct_page.check()
                 return
             self.check()
 
@@ -472,6 +483,32 @@ class PluginManagerDialog(QDialog):
         if message:
             self.log(f"{'' if ok else 'FAILED - '}{item_id}: {message}")
         QApplication.processEvents()
+
+    def offer_new_plugins(self):
+        """Ask whether to add QCivilTools plugins published since this list."""
+        if self.busy:
+            return
+        try:
+            new = core.new_discoveries(core.load_discovered())
+        except core.ManagerError:
+            return  # nothing to offer; the normal check still works
+        if not new:
+            return
+        lines = "\n".join(f"\u2022 {e['name']}" + (f" \u2013 {e['purpose']}"
+                                                   if e["purpose"] else "")
+                          for e in new)
+        many = len(new) > 1
+        answer = QMessageBox.question(
+            self, TITLE,
+            f"New QCivilTools plugin{'s' if many else ''} found:\n\n{lines}\n\n"
+            f"Add {'them' if many else 'it'} to the QCivilTools list?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+        if answer == QMessageBox.StandardButton.Yes:
+            core.add_discovered(new)
+            self.log("Added: " + ", ".join(e["name"] for e in new))
+            self.qct_page.check()
+        else:
+            core.dismiss_discovered(new)
 
     def check_all(self):
         self.qct_page.check()

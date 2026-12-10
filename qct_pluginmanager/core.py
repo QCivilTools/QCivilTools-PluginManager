@@ -30,6 +30,8 @@ AUTH_SETTING = "qct_pluginmanager/github"
 API = "https://api.github.com"
 RAW = "https://raw.githubusercontent.com"
 FEED_URL = RAW + "/QCivilTools/QCivilTools-PluginManager/HEAD/plugins.xml"
+DISCOVERED_URL = RAW + "/QCivilTools/QCivilTools-PluginManager/HEAD/discovered.json"
+QCT_OWNER = "QCivilTools"
 TRUSTED_DOMAINS = ("github.com", "githubusercontent.com")
 MAX_REDIRECTS = 5
 MAX_UNPACKED_BYTES = 500 * 1024 * 1024
@@ -84,10 +86,72 @@ def is_compatible(metadata, qgis_int=None):
 
 # ----------------------------------------------------------- list of repos
 
-def qct_library():
-    """The QCivilTools plugins, bundled with the manager."""
+def bundled_library():
+    """The QCivilTools plugins listed in the manager itself."""
     with open(os.path.join(PLUGIN_DIR, LIBRARY_FILENAME), encoding="utf-8") as f:
         return json.load(f)["plugins"]
+
+
+def qct_library():
+    """Bundled QCivilTools plugins plus new ones the user chose to add."""
+    entries = bundled_library()
+    known = {e["repo"].lower() for e in entries}
+    for entry in _stored(SETTINGS + "qct_added"):
+        if entry["repo"].lower() not in known:
+            entries.append(dict(entry, discovered=True))
+            known.add(entry["repo"].lower())
+    return entries
+
+
+# ------------------------------------------------- new QCivilTools plugins
+
+def _stored(key):
+    try:
+        value = json.loads(QgsSettings().value(key, "[]"))
+    except (TypeError, ValueError):
+        return []
+    return [e for e in value if isinstance(e, dict) and _valid_entry(e)]
+
+
+def _store(key, entries):
+    QgsSettings().setValue(key, json.dumps(entries))
+
+
+def _valid_entry(entry):
+    """Only plugins of the QCivilTools account, with safe names."""
+    return (entry.get("owner") == QCT_OWNER
+            and re.fullmatch(r"[\w.-]+", str(entry.get("repo", "")))
+            and re.fullmatch(r"\w[\w.-]*", str(entry.get("folder", "")))
+            and isinstance(entry.get("name"), str) and entry["name"].strip())
+
+
+def load_discovered():
+    """QCivilTools plugins found on GitHub: one plain download, no API."""
+    try:
+        data = json.loads(fetch(DISCOVERED_URL).decode("utf-8"))
+    except (ValueError, AttributeError) as e:
+        raise ManagerError(f"List of new plugins cannot be read: {e}") from e
+    keys = ("owner", "repo", "folder", "name", "purpose")
+    return [{k: str(e.get(k, "")) for k in keys}
+            for e in data.get("plugins", []) if isinstance(e, dict) and _valid_entry(e)]
+
+
+def new_discoveries(found):
+    """Found plugins that are neither listed nor turned down before."""
+    seen = {e["repo"].lower() for e in qct_library()}
+    seen |= {e["repo"].lower() for e in _stored(SETTINGS + "qct_dismissed")}
+    return [e for e in found if e["repo"].lower() not in seen]
+
+
+def add_discovered(entries):
+    _store(SETTINGS + "qct_added", _stored(SETTINGS + "qct_added") + list(entries))
+    names = {e["repo"].lower() for e in entries}
+    _store(SETTINGS + "qct_dismissed", [e for e in _stored(SETTINGS + "qct_dismissed")
+                                        if e["repo"].lower() not in names])
+
+
+def dismiss_discovered(entries):
+    _store(SETTINGS + "qct_dismissed", _stored(SETTINGS + "qct_dismissed") + list(entries))
 
 
 def third_party_library():
@@ -114,6 +178,11 @@ def add_user_repo(text):
     if not re.fullmatch(r"[\w.-]+/[\w.-]+", text):
         raise ManagerError("Enter owner/repo or a https://github.com/ link.")
     if text.lower().startswith("qciviltools/"):
+        repo = text.split("/")[1].lower()
+        later = [e for e in _stored(SETTINGS + "qct_dismissed") if e["repo"].lower() == repo]
+        if later:
+            add_discovered(later)
+            return "qct"
         raise ManagerError("QCivilTools plugins are listed in the QCivilTools tab.")
     if text.lower() in {r.lower() for r in user_repos()}:
         raise ManagerError(f"{text} is already in the list.")
