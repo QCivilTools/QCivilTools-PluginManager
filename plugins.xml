@@ -235,6 +235,49 @@ Requires h5py: install via OSGeo4W Setup (Advanced Install, search h5py) for eac
     <experimental>False</experimental>
     <deprecated>False</deprecated>
   </pyqgis_plugin>
+  <pyqgis_plugin name="QCT HEC-RAS Manager" version="1.1.1">
+    <version>1.1.1</version>
+    <description>HEC-RAS 2D workflow manager for QGIS: project browser, plan editor, batch runner, result viewer, animation, and flow hydrograph extraction — no HEC-RAS GUI required for results.</description>
+    <about>QCT HEC-RAS Manager is a self-contained QGIS plugin for the full HEC-RAS 2D unsteady-flow workflow.
+Project: load .prj projects, auto-detect HDFs, sync QGIS CRS to model.
+Export: choose plans, results, geometry, flow files and data, and save them as one ZIP file (like HEC-RAS Archive project); the exported project lists only what was exported.
+Plan Editor: edit raw .pXX files; configure HDF5 output variables via checklist mirroring HEC-RAS Output Control Options dialog.
+Run Manager: sequential or parallel runs via RAS Commander or direct Ras.exe; per-plan core control.
+Result Viewer: load Depth/WSE/Velocity/Bed Level as point or cell-mesh layers; load terrain from .rasmap; launch RAS Mapper.
+Animate: step through all timesteps live on the QGIS canvas with colour-ramped cell-mesh layer.
+Postprocess: time series (section or point: flow, velocity, depth, WSE with mean/max) and longitudinal profile (terrain, max WSE, max depth, max flow); official Q=V x A flow method matching RAS Mapper; save PNG/CSV.
+Log: time-stamped activity log (INFO, WARNING, ERROR) with Clear, Copy and Save.
+About: introduction to QCivilTools and the list of QCivilTools tools; from this tab the plugin can install and update other QCivilTools tools from their QCivilTools pages on GitHub. It always asks first, downloads over HTTPS from GitHub only, checks the download, keeps the replaced copy as a backup, offers released versions only unless you tick Include test versions, and never installs Python packages.
+Requires h5py: install via OSGeo4W Setup (Advanced Install, search h5py) for each QGIS version (3.x and 4.x); do not use pip (DLL conflict). Optional: pip install ras-commander for parallel runs.</about>
+    <qgis_minimum_version>3.38</qgis_minimum_version>
+    <qgis_maximum_version>4.99.0</qgis_maximum_version>
+    <homepage>https://github.com/QCivilTools/QCivilTools-HEC-RAS-manager</homepage>
+    <tracker>https://github.com/QCivilTools/QCivilTools-HEC-RAS-manager/issues</tracker>
+    <repository>https://github.com/QCivilTools/QCivilTools-HEC-RAS-manager</repository>
+    <author_name>Dat Vu</author_name>
+    <author_email>datmast@gmail.com</author_email>
+    <category>Plugins</category>
+    <tags>HEC-RAS,hydraulic,flood,2D,unsteady,results,civil engineering,hydrograph,animation</tags>
+    <changelog>1.1.1 - New Export tab after Project: choose plans, results, geometry, flow files, RAS Mapper project and data folders and save them as one ZIP file; the exported .prj and RAS Mapper project list only what was exported. New About tab (QCivilTools introduction and list of tools with Install / Update). Progress bar while anything slow runs. Fixes two QCivilTools menus appearing in the menu bar when several QCivilTools plugins are installed. Help panel on the right can be hidden with a tick box and has help for every tab; Log has levels and a Copy button; the window has minimise and maximise buttons and a size that fits the screen; on close you choose to keep or remove the layers it added and the next open starts fresh. Qt6 fixes for QGIS 4. New standard QCivilTools logo icon (RAS). Licence changed to GPL-3.0-or-later. Run Manager: no plan is ticked when a project opens. Opening another project clears everything from the previous one (export file name, plan lists, plots, locations, plan editor). The RAS Executable engine is removed (it opened an empty HEC-RAS window and could not run in parallel); runs use RAS Commander, or the older RAS Controller (COM). RAS Commander needs the psutil package: when it is missing the plugin says how to install it and runs nothing. The Test button now checks Ras.exe, RAS Commander and the RAS Controller separately and says how to install what is missing.
+1.1.0 - Progress bar: a busy/progress indicator (with wait cursor, tabs locked) is shown while anything slow runs - project load, scans, result/terrain loading, plot data extraction (with percentage on large meshes), CSV export. Qt6 enum fixes; security scan clean.
+1.0.11 - Postprocess: Combined (single multi-axis chart) option, cursor read-out with map marker on profiles, WSE &amp; terrain axis label, drawn sections / picked points auto-added to Name / location and Profile section lists.
+1.0.10 - Postprocess: Time series (section or point; flow, velocity, depth, WSE with mean/max) and Profile (variable selection, terrain added to every plot, max envelope or time step); terrain = bed level (Cells Minimum Elevation); labels and CSV follow plan units (ft / m); CSV export.
+1.0.9 - Postprocess: plot velocity, WSE vs terrain, depth or a section profile (chainage) for a cross-section; CSV export for all.
+1.0.8 - Postprocess: cross-section can be a polyline (multi-vertex), drawn or from a line layer.
+1.0.7 - Fix HDF CRS detection without RAS Commander (module-level h5py/numpy were undefined).
+1.0.6 - Fix result colour classification and legend on QGIS 4 (Qt.PenStyle.NoPen, Qgis.MarkerShape).
+1.0.5 - Installation guide: h5py via OSGeo4W Setup for QGIS 3.x and 4.x.
+1.0.4 - Show the real h5py import error and Python path in the Info label.
+1.0.3 - h5py lookup also checks vendor folders; clearer message when h5py is missing for the running QGIS version.
+1.0.2 - Fix remaining Qt6 enums (QTextCursor.MoveOperation, MouseButton); QAction imported from QtGui.
+1.0.1 - QGIS 4.x / Qt6 support: scoped Qt enums, Qgis.GeometryType, QMetaType fields, QtAgg matplotlib backend. Fixes crash on QGIS 4.2.
+1.0.0 - Initial release.</changelog>
+    <file_name>qct_hecras.1.1.1.zip</file_name>
+    <download_url>https://raw.githubusercontent.com/QCivilTools/QCivilTools-HEC-RAS-manager/HEAD/QCT-HEC-RAS-Manager-1_1_1.zip</download_url>
+    <icon>https://raw.githubusercontent.com/QCivilTools/QCivilTools-HEC-RAS-manager/HEAD/qct_hecras/icon.png</icon>
+    <experimental>True</experimental>
+    <deprecated>False</deprecated>
+  </pyqgis_plugin>
   <pyqgis_plugin name="QCT NZ Elevation &amp; Imagery Importer" version="1.1.0">
     <version>1.1.0</version>
     <description>Streams LINZ nz-elevation LiDAR DEM/DSM tiles (via GDAL /vsicurl/) straight into the current project from a manageable dataset database. Part of the QCivilTools suite. No download required.</description>
@@ -254,6 +297,28 @@ Requires h5py: install via OSGeo4W Setup (Advanced Install, search h5py) for eac
     <download_url>https://raw.githubusercontent.com/QCivilTools/QCT-NZ-Elevation-Imagery-Importer/HEAD/QCT-NZ-Elevation-Imagery-Importer-1_1_0.zip</download_url>
     <icon>https://raw.githubusercontent.com/QCivilTools/QCT-NZ-Elevation-Imagery-Importer/HEAD/qct_nz_elevation_imagery_importer/icon.png</icon>
     <experimental>False</experimental>
+    <deprecated>False</deprecated>
+  </pyqgis_plugin>
+  <pyqgis_plugin name="QCT NZ Elevation &amp; Imagery Importer" version="1.1.1">
+    <version>1.1.1</version>
+    <description>Streams LINZ nz-elevation LiDAR DEM/DSM tiles (via GDAL /vsicurl/) straight into the current project from a manageable dataset database. Part of the QCivilTools suite. No download required.</description>
+    <about>Registers under QCivilTools &gt; NZ Elevation &amp; Imagery Importer. Bundles THREE LINZ catalogs, switchable from a dropdown: NZ Elevation, NZ Coastal (84 coastal datasets including the nationwide Coastal 1m DEM/DSM and hillshades), and NZ Imagery (the aerial/satellite photo archive; its full dataset list is fetched on first use and saved). The elevation catalog: 218 datasets covering every region, survey year, DEM/DSM variant, hillshade, and the 8m contour-interpolated DEM. Catalog datasets ship with a lightweight entry; their tile list is fetched automatically from their STAC collection.json on first use and saved permanently. Opens a non-modal window -- the QGIS map stays fully usable while it&#x27;s open -- listing every dataset in the plugin&#x27;s database (title, path, CRS, tile count, whether a local tile index is bundled), in three tabs (Import, Log, About) with a Help panel on the right that explains the selected tab and can be hidden. The Northland LiDAR 1m DEM (2024) and nationwide New Zealand LiDAR 1m DEM additionally ship with prebuilt local tile indexes. A filter box makes the 218-dataset table quick to search. The nationwide New Zealand LiDAR 1m DEM heads the list. The plugin works with one dataset at a time: loading an index automatically unloads any other dataset&#x27;s index layer. Defaults the project CRS to EPSG:2193 (NZTM2000), and every layer the plugin adds is kept in NZTM2000 so it displays in the right location. Features: Load Index (show and zoom to tile footprints; footprints fetched remotely for datasets without a bundled index are autosaved to a local GeoPackage so next time they load instantly), Click on Map to Load (click tile boundaries one at a time, with a continue/finish prompt after each tile), Load Tiles by Name (comma-separated tile IDs, or ALL for every tile), Export Raster (crop by a drawn polygon, a drawn crop box, any project layer&#x27;s extent, or an existing polygon layer -- only the tiles and pixel blocks covering the crop area are read, then mosaicked and saved as GeoTIFF), Add Dataset from any LINZ STAC collection.json URL, and Remove Dataset (available only for datasets you added yourself -- the 218 default datasets cannot be removed; removal deletes the dataset from the database along with its local tile index, and it can be re-added any time from its collection URL). A progress bar with percent-complete backs every long-running action, a Log tab records every action, result, warning and error with the time (copy or save it to report a problem), and closing the window asks whether to keep or remove the layers it added, then clears all inputs so it starts from its defaults next time. The About tab lists the QCivilTools plugins with installed and newest versions and can install or update them from GitHub: it always asks first, downloads only from QCivilTools on GitHub over HTTPS, offers released versions unless test versions are ticked, keeps a backup of the copy it replaces, and never installs Python packages. Rasters stream directly from LINZ open data over HTTPS via GDAL /vsicurl/ -- no download required.</about>
+    <qgis_minimum_version>3.16</qgis_minimum_version>
+    <qgis_maximum_version>4.99.0</qgis_maximum_version>
+    <homepage>https://github.com/QCivilTools/QCT-NZ-Elevation-Imagery-Importer</homepage>
+    <tracker>https://github.com/QCivilTools/QCT-NZ-Elevation-Imagery-Importer/issues</tracker>
+    <repository>https://github.com/QCivilTools/QCT-NZ-Elevation-Imagery-Importer</repository>
+    <author_name>Dat Vu</author_name>
+    <author_email>datmast@gmail.com</author_email>
+    <category>Raster</category>
+    <tags>lidar,dem,dsm,linz,elevation,new zealand,raster,vsicurl,stac,civil,survey,importer</tags>
+    <changelog>1.1.1 - Fix: two QCivilTools menus in the menu bar when another QCT plugin had created the menu without the shared object name (found in HEC-RAS Manager 1.1.0); the shared menu is now also found by its title and reused. New window layout: Import, Log and About tabs, with a Help panel on the right (show/hide tick box) that follows the selected tab. Log tab with time-stamped actions, warnings and errors (Clear, Copy, Save). About tab lists the QCivilTools tools and installs or updates them from GitHub, always asking first. Window has minimize, maximize and close buttons. Closing asks whether to keep or remove the layers added, then clears all inputs. New standard QCT logo icon.
+1.1.0 - QGIS 4.x (Qt6) support: declared qgisMaximumVersion=4.99.0, so one build runs on QGIS 3.16 to 4.x. The dataset window is now resizable (drag to resize, minimize/maximize), opens sized to fit your screen, and its left column scrolls, so no button is cut off on a small screen; the dataset table and status log grow with the window. The progress bar now also animates during Add Dataset from STAC and Click on Map to Load. License changed to GPL-3.0-or-later.
+1.0.0 - Initial release. Four dataset catalogs in one non-modal window (QGIS map stays usable): NZ Elevation (218 datasets), NZ Coastal (84 datasets), NZ Imagery (full aerial/satellite archive, dataset list fetched on first use), and User (your own additions -- paste any LINZ collection.json URL from any bucket; each stores its own base URL and CRS). Features: Load Index with local autosave of fetched footprints and one-dataset-at-a-time working mode; Click on Map to Load with continue/finish prompt; Load Tiles by Name (or ALL); Export Raster cropped by drawn polygon, drawn crop box, layer extent, or existing polygon layer, reading only the covering tiles/pixels; Remove Dataset for User datasets; filter box; progress bar with percent; NZTM2000 (EPSG:2193) enforced throughout (per-collection CRS such as EPSG:3793 respected); unload-layers prompt on close. Qt6-compatible; clean Bandit/detect-secrets/Flake8 scans.</changelog>
+    <file_name>qct_nz_elevation_imagery_importer.1.1.1.zip</file_name>
+    <download_url>https://raw.githubusercontent.com/QCivilTools/QCT-NZ-Elevation-Imagery-Importer/HEAD/QCT-NZ-Elevation-Imagery-Importer-1_1_1.zip</download_url>
+    <icon>https://raw.githubusercontent.com/QCivilTools/QCT-NZ-Elevation-Imagery-Importer/HEAD/qct_nz_elevation_imagery_importer/icon.png</icon>
+    <experimental>True</experimental>
     <deprecated>False</deprecated>
   </pyqgis_plugin>
   <pyqgis_plugin name="QCT Raster Tools" version="1.1.0">
