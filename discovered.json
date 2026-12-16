@@ -1,3 +1,11 @@
 {
-  "plugins": []
+  "plugins": [
+    {
+      "owner": "QCivilTools",
+      "repo": "QCT-CivilAi-agent",
+      "folder": "qct_civilaiagent",
+      "name": "QCT Civil AI Agent",
+      "purpose": "Checks, cleans up and annotates DXF drawings against your drawing..."
+    }
+  ]
 }
